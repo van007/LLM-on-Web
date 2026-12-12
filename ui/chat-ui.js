@@ -258,6 +258,9 @@ class ChatUI {
             contentElement.append(thinkingElement, answerElement);
             this.elements.chatTranscript.appendChild(messageElement);
             let thoughtSeconds = null;
+            const thinkingBody = thinkingElement.querySelector('.thinking-body');
+            // Opening the box mid-stream jumps to the newest thinking.
+            thinkingElement.addEventListener('toggle', () => { thinkingBody.scrollTop = thinkingBody.scrollHeight; });
 
             // Generate response with streaming
             await chatEngine.generateStream({
@@ -270,7 +273,11 @@ class ChatUI {
                 onToken: (token, stats) => {
                     responseText += token;
                     const { thinking, answer, done } = splitThinking(responseText);
-                    thinkingElement.querySelector('.thinking-body').textContent = thinking;
+                    // Follow the end only while the reader is already at the bottom.
+                    const atEnd = thinkingBody.scrollHeight - thinkingBody.scrollTop - thinkingBody.clientHeight < 24;
+                    thinkingBody.textContent = thinking;
+                    if (atEnd) thinkingBody.scrollTop = thinkingBody.scrollHeight;
+                    if (!done) thinkingElement.querySelector('.thinking-peek').textContent = thinking.slice(-160).replace(/\s+/g, ' ');
                     if (done && thoughtSeconds === null) {
                         thoughtSeconds = ((performance.now() - startTime) / 1000).toFixed(1);
                         this.setThinkingLabel(thinkingElement, `Thought for ${thoughtSeconds}s`, false);
@@ -471,7 +478,7 @@ class ChatUI {
     createThinkingBlock(thinking, label, active = false) {
         const details = document.createElement('details');
         details.className = 'thinking';
-        details.innerHTML = '<summary><span class="thinking-dot" aria-hidden="true"></span><span class="thinking-label"></span></summary><div class="thinking-body"></div>';
+        details.innerHTML = '<summary><span class="thinking-dot" aria-hidden="true"></span><span class="thinking-label"></span><span class="thinking-peek" aria-hidden="true"></span></summary><div class="thinking-body"></div>';
         details.querySelector('.thinking-body').textContent = thinking;
         this.setThinkingLabel(details, label, active);
         return details;
@@ -480,6 +487,7 @@ class ChatUI {
     setThinkingLabel(details, label, active) {
         details.querySelector('.thinking-label').textContent = label;
         details.classList.toggle('is-thinking', active);
+        if (!active) details.querySelector('.thinking-peek').textContent = '';
     }
 
     async refreshTokenCount() {

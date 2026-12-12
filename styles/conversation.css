@@ -497,6 +497,22 @@
     animation: breathe 1.6s var(--ease-in-out) infinite;
 }
 
+/* Closed box while thinking: newest words in one grey line, start fades out. */
+.thinking-peek {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    justify-content: flex-end; /* overflow goes off the left, so the end stays visible */
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 0.7;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 3rem);
+    mask-image: linear-gradient(to right, transparent, #000 3rem);
+}
+
+.thinking-peek:empty,
+.thinking[open] .thinking-peek { display: none; }
+
 .thinking-body {
     max-height: 16rem;
     overflow-y: auto;
