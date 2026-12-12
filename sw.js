@@ -8,7 +8,7 @@ const logger = {
     debug: LOGGING_ENABLED ? console.debug.bind(console) : () => {}
 };
 
-const VERSION = '0.5.4';
+const VERSION = '0.5.6';
 const CACHE_NAME = `llm-web-v${VERSION}`;
 const APP_SHELL_FILES = [
     '/',
@@ -27,7 +27,11 @@ const APP_SHELL_FILES = [
     '/onboarding/onboarding.js',
     '/onboarding/steps.js',
     '/assets/icons/icon-32.png',
-    '/assets/icons/icon.png',
+    '/assets/icons/icon.svg',
+    '/assets/bg/sky-light.webp',
+    '/assets/bg/sky-dark.webp',
+    '/assets/bg/sprout.webp',
+    '/assets/bg/sprout-dark.webp',
     '/assets/icons/icon-192.png',
     '/assets/icons/icon-512.png',
     // Self-hosted brand fonts (offline-capable, Phase 2)
@@ -154,27 +158,24 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
+    // Other origins: straight to the network.
+    if (url.origin !== location.origin) {
+        return;
+    }
+
+    // Own files: network first so edits show on reload; cache only when offline.
     event.respondWith(
-        caches.match(request).then((cachedResponse) => {
-            if (cachedResponse) {
-                return cachedResponse;
+        fetch(request).then((response) => {
+            if (response && response.status === 200) {
+                const copy = response.clone();
+                caches.open(RUNTIME_CACHE_NAME).then((cache) => cache.put(request, copy));
             }
-
-            if (url.origin === location.origin) {
-                return caches.open(RUNTIME_CACHE_NAME).then((cache) => {
-                    return fetch(request).then((response) => {
-                        if (response && response.status === 200) {
-                            cache.put(request, response.clone());
-                        }
-                        return response;
-                    }).catch(() => {
-                        return caches.match('/index.html');
-                    });
-                });
-            }
-
-            return fetch(request);
-        })
+            return response;
+        }).catch(() =>
+            caches.match(request).then((cached) =>
+                cached || (request.mode === 'navigate' ? caches.match('/index.html') : Response.error())
+            )
+        )
     );
 });
 

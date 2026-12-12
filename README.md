@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/icons/icon.png" alt="LLM on Web Logo" width="128" height="128">
+  <img src="assets/icons/icon.svg" alt="LLM on Web Logo" width="128" height="128">
   <h1>LLM on Web</h1>
   <p>
     <strong>Run AI models directly in your browser - no server required!</strong>

@@ -1,5 +1,5 @@
 {
-    "version": "0.5.4",
+    "version": "0.5.6",
     "name": "LLM on Web - Local AI Assistant",
     "short_name": "LLM on Web",
     "description": "A private AI assistant that runs entirely in your browser using local language models",
@@ -73,10 +73,10 @@
             "label": "Chat Interface"
         },
         {
-            "src": "/assets/screenshots/settings-panel.png",
+            "src": "/assets/screenshots/chat-dark.png",
             "sizes": "1280x720",
             "type": "image/png",
-            "label": "Settings Panel"
+            "label": "Chat Interface (dark)"
         }
     ],
     "share_target": {

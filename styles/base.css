@@ -205,7 +205,7 @@ a:hover {
    rise-in  : messages, popovers, cards arriving
    breathe  : status orb halo
    flow     : sheen travelling across a progress fill
-   hill-drift: backdrop layers
+   hill-drift: backdrop scene
    ========================================================================== */
 
 @keyframes rise-in {
@@ -229,9 +229,9 @@ a:hover {
 }
 
 /* ==========================================================================
-   Living backdrop: mist sky + four original rolling-hill layers.
-   Fixed behind everything (z-index -1, painted above the canvas). Text never
-   sits directly on it: every text block over the hill band rides on a surface.
+   Living backdrop: one painted sky-and-hills scene (--sky-image) that drifts slowly.
+   Fixed behind everything (z-index -1). Text never sits directly on the hills:
+   every text block over the hill band rides on a surface.
    ========================================================================== */
 
 .backdrop {
@@ -240,35 +240,21 @@ a:hover {
     z-index: -1;
     overflow: hidden;
     pointer-events: none;
-    background:
-        radial-gradient(120% 55% at 50% 100%, var(--mist) 0%, transparent 70%),
-        linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 70%);
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 70%);
 }
 
-.backdrop-hill {
+.backdrop-scene {
     position: absolute;
-    left: -6%;
-    bottom: 0;
-    width: 112%;
-    height: var(--backdrop-height);
-    display: block;
-    fill: currentColor;
+    inset: 0 -2%;
+    background: var(--sky-image) center bottom / cover no-repeat;
+    --drift-x: 1%;
     will-change: transform;
-    animation: hill-drift var(--drift-time, 60s) var(--ease-in-out) infinite alternate;
+    animation: hill-drift 90s var(--ease-in-out) -20s infinite alternate;
 }
-
-.backdrop-hill--1 { color: var(--hill-1); --drift-x: 1.2%; --drift-time: 90s; animation-delay: -20s; }
-.backdrop-hill--2 { color: var(--hill-2); --drift-x: 2%;   --drift-time: 70s; animation-delay: -45s; }
-.backdrop-hill--3 { color: var(--hill-3); --drift-x: 3%;   --drift-time: 55s; animation-delay: -10s; }
-.backdrop-hill--4 { color: var(--hill-4); --drift-x: 4%;   --drift-time: 40s; animation-delay: -30s; }
 
 /* Hold still while a reply is generating (stop button shown inline by JS). */
-:root:has(#stopBtn[style*="inline-flex"]) .backdrop-hill {
+:root:has(#stopBtn[style*="inline-flex"]) .backdrop-scene {
     animation-play-state: paused;
-}
-
-@media (max-width: 768px) {
-    :root { --backdrop-height: clamp(110px, 22vh, 220px); }
 }
 
 /* ==========================================================================

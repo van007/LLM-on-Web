@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="../assets/icons/icon.png" alt="LLM on Web Logo" width="96" height="96">
+  <img src="../assets/icons/icon.svg" alt="LLM on Web Logo" width="96" height="96">
   <h1>LLM on Web — User Guide</h1>
   <p><em>A complete walkthrough of running a private AI assistant entirely in your browser.</em></p>
 </div>

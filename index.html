@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="LLM on Web - Local AI assistant running entirely in your browser">
+    <meta property="og:title" content="LLM on Web">
+    <meta property="og:description" content="Private AI that runs entirely in your browser.">
+    <meta property="og:type" content="website">
+    <!-- ponytail: relative path; most link previews need the full https URL once the site has a domain -->
+    <meta property="og:image" content="assets/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#D6E6E2">
 
     <!-- Theme init (runs before paint to avoid flash). Reads saved preference,
@@ -40,20 +48,18 @@
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/icon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
-    <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+    <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
+    <link rel="apple-touch-icon" href="assets/icons/icon-maskable-192.png">
 </head>
 <body>
     <!-- Backdrop region (base.css): mist sky + rolling hills. Decorative only. -->
     <div class="backdrop" aria-hidden="true">
-        <svg class="backdrop-hill backdrop-hill--1" viewBox="0 0 1440 320" preserveAspectRatio="none" focusable="false"><path d="M0 150C160 112 300 92 470 118C640 146 762 98 940 84C1110 72 1262 112 1440 98V320H0Z"/></svg>
-        <svg class="backdrop-hill backdrop-hill--2" viewBox="0 0 1440 320" preserveAspectRatio="none" focusable="false"><path d="M0 190C140 170 262 150 420 166C600 184 702 214 880 188C1060 162 1200 150 1440 176V320H0Z"/></svg>
-        <svg class="backdrop-hill backdrop-hill--3" viewBox="0 0 1440 320" preserveAspectRatio="none" focusable="false"><path d="M0 236C180 214 330 206 520 228C700 250 860 222 1020 210C1180 198 1310 222 1440 232V320H0Z"/></svg>
-        <svg class="backdrop-hill backdrop-hill--4" viewBox="0 0 1440 320" preserveAspectRatio="none" focusable="false"><path d="M0 280C200 258 380 262 560 276C760 292 920 262 1120 256C1280 251 1370 264 1440 270V320H0Z"/></svg>
+        <div class="backdrop-scene"></div>
     </div>
 
     <div class="app-container">
         <header class="app-header" role="banner">
-            <img src="assets/icons/icon.png" alt="LLM on Web Logo" class="app-icon">
+            <img src="assets/icons/icon.svg" alt="LLM on Web Logo" class="app-icon" width="40" height="40">
             <h1 class="app-title">LLM on <span class="app-title-accent">Web</span></h1>
             <div class="status-container">
                 <span class="status-pill" id="statusPill" role="button" tabindex="0" aria-live="polite" aria-expanded="false">
@@ -140,6 +146,7 @@
             <div class="chat-container">
                 <div class="chat-transcript" id="chatTranscript" role="log" aria-label="Chat conversation">
                     <div class="welcome-message">
+                        <div class="welcome-sprout" aria-hidden="true"></div>
                         <h2>Your AI, running <span class="welcome-accent">locally</span>.</h2>
                         <p class="welcome-lede">A private assistant that runs entirely in your browser. No data ever leaves your device.</p>
                         <p class="welcome-eyebrow">100% on-device · no server</p>

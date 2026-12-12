@@ -13,11 +13,9 @@
     --bg:            #E9F1EC;  /* mist backdrop base */
     --sky-top:       #D6E6E2;  /* sky gradient, top of viewport */
     --sky-bottom:    #EEF4F0;  /* mist near the horizon */
+    --sky-image:     url("../assets/bg/sky-light.webp");  /* painted sky behind the hills */
+    --sprout-image:  url("../assets/bg/sprout.webp");     /* welcome illustration */
     --mist:          #F6FAF7;  /* soft glow over the far hills */
-    --hill-1:        #CFE0D5;  /* farthest, palest */
-    --hill-2:        #AFCDB8;
-    --hill-3:        #8CB99A;
-    --hill-4:        #67A27B;  /* nearest, deepest */
 
     /* ---- Surfaces and ink ---- */
     --surface:       #FBFCFA;  /* floating cards and panels */
@@ -79,7 +77,6 @@
     --sidebar-width:   340px;
     --header-height:   72px;
     --chat-max-width:  860px;
-    --backdrop-height: clamp(150px, 30vh, 320px);
 }
 
 /* Derived from --accent and the ground. Declared after the theme values so
@@ -122,11 +119,9 @@
         --bg:            #0C1A1B;
         --sky-top:       #081314;
         --sky-bottom:    #12282A;
+        --sky-image:     url("../assets/bg/sky-dark.webp");
+        --sprout-image:  url("../assets/bg/sprout-dark.webp");
         --mist:          #183335;
-        --hill-1:        #173532;
-        --hill-2:        #1C4237;
-        --hill-3:        #21503D;
-        --hill-4:        #265C44;
         --surface:       #1A2A2C;
         --surface-sunk:  #142224;
         --ink:           #E8F0EC;
@@ -148,11 +143,9 @@
     --bg:            #0C1A1B;
     --sky-top:       #081314;
     --sky-bottom:    #12282A;
+    --sky-image:     url("../assets/bg/sky-dark.webp");
+    --sprout-image:  url("../assets/bg/sprout-dark.webp");
     --mist:          #183335;
-    --hill-1:        #173532;
-    --hill-2:        #1C4237;
-    --hill-3:        #21503D;
-    --hill-4:        #265C44;
     --surface:       #1A2A2C;
     --surface-sunk:  #142224;
     --ink:           #E8F0EC;

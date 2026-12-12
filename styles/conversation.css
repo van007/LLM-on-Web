@@ -36,6 +36,16 @@
     color: var(--ink-secondary);
 }
 
+/* Painted sprout above the greeting; edges fade into the sky */
+.welcome-sprout {
+    width: clamp(160px, 26vw, 240px);
+    aspect-ratio: 480 / 412;
+    background: var(--sprout-image) center / contain no-repeat;
+    margin-bottom: var(--space);
+    -webkit-mask-image: radial-gradient(closest-side, #000 60%, transparent 100%);
+            mask-image: radial-gradient(closest-side, #000 60%, transparent 100%);
+}
+
 .welcome-message h2 {
     font-size: var(--text-display);
     line-height: 1.08;

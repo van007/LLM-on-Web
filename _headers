@@ -23,11 +23,11 @@
 
 /*.png
   Content-Type: image/png
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: no-cache
 
 /*.svg
   Content-Type: image/svg+xml
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: no-cache
 
 /sw.js
   Cache-Control: no-cache, no-store, must-revalidate

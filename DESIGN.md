@@ -30,10 +30,6 @@ Light is the default. Dark applies via `[data-theme="dark"]`, or via
 | `--sky-top` | `#D6E6E2` | `#081314` | Sky gradient, top of viewport |
 | `--sky-bottom` | `#EEF4F0` | `#12282A` | Mist near the horizon |
 | `--mist` | `#F6FAF7` | `#183335` | Soft glow over the far hills |
-| `--hill-1` | `#CFE0D5` | `#173532` | Farthest hill, palest |
-| `--hill-2` | `#AFCDB8` | `#1C4237` | |
-| `--hill-3` | `#8CB99A` | `#21503D` | |
-| `--hill-4` | `#67A27B` | `#265C44` | Nearest hill, deepest |
 | `--surface` | `#FBFCFA` | `#1A2A2C` | Floating cards and panels |
 | `--surface-sunk` | `#EEF2EF` | `#142224` | Filled fields, wells, code |
 | `--ink` | `#15201B` | `#E8F0EC` | Primary text |
@@ -146,24 +142,16 @@ Shared keyframes (`styles/base.css`): `rise-in` (opacity 0 + translateY 8px to r
 
 ### Living backdrop
 
-`.backdrop` is fixed behind everything (`z-index: -1`): a radial `--mist` glow over a
-`--sky-top` to `--sky-bottom` linear gradient, plus four original inline-SVG hill layers
-of height `--backdrop-height` (`clamp(150px, 30vh, 320px)`; mobile `clamp(110px, 22vh, 220px)`).
+`.backdrop` is fixed behind everything (`z-index: -1`): a `--sky-top` to `--sky-bottom` gradient
+fallback under `.backdrop-scene`, one painted sky-and-hills image (`--sky-image`:
+`assets/bg/sky-light.webp` / `sky-dark.webp`, `cover`, bottom-anchored). The scene is 4% wider than
+the viewport and runs `hill-drift` (`--drift-x: 1%`, 90s, `infinite alternate`).
 Text never sits directly on the hills; every text block over the hill band rides on a surface.
-
-| Layer | Colour | `--drift-x` | `--drift-time` | Delay |
-|---|---|---|---|---|
-| `.backdrop-hill--1` | `--hill-1` | 1.2% | 90s | -20s |
-| `.backdrop-hill--2` | `--hill-2` | 2% | 70s | -45s |
-| `.backdrop-hill--3` | `--hill-3` | 3% | 55s | -10s |
-| `.backdrop-hill--4` | `--hill-4` | 4% | 40s | -30s |
-
-Each runs `hill-drift` with `--ease-in-out`, `infinite alternate`.
 
 **Pause while generating** (`styles/base.css`, "Hold still while a reply is generating"):
 
 ```css
-:root:has(#stopBtn[style*="inline-flex"]) .backdrop-hill {
+:root:has(#stopBtn[style*="inline-flex"]) .backdrop-scene {
     animation-play-state: paused;
 }
 ```
@@ -190,3 +178,9 @@ on every element and pseudo-element. The backdrop is static, and there are no ri
 - **Header** (`styles/shell.css`): padding `0 calc(var(--space) * 2)`, app icon 34px,
   status details become a fixed, viewport-anchored panel under the header.
 - No horizontal scroll at any width.
+
+## Brand assets
+
+- Logo: `assets/icons/icon.svg` (sprout growing from a chat bubble, 3 colours). PNGs 32 to 512 and maskable 192/512 are rendered from it.
+- Welcome illustration: `.welcome-sprout` uses `--sprout-image` (`assets/bg/sprout.webp` / `sprout-dark.webp`) with a radial mask.
+- Share image: `assets/og-image.jpg` (1200x630).
