@@ -60,7 +60,7 @@ const STEPS = [
         opensPanel: 'settings',
         eyebrow: 'RETRIEVAL',
         title: 'Add your documents',
-        body: 'Drop in TXT, Markdown, or PDF files and they are embedded locally for semantic search. With RAG enabled, answers are grounded in your own files — drawn from what you uploaded, never the open web.',
+        body: 'Drop in TXT, Markdown, or PDF files and they are embedded locally for semantic search. When a question matches them, answers are grounded in your own files — drawn from what you uploaded, never the open web.',
     },
     {
         id: 'rag-ask',
@@ -145,17 +145,15 @@ const SETTINGS_STEPS = [
         body: 'Temperature, Top-p, and Max Tokens control how random, focused, and long responses get — the header readouts mirror them live. The ⓘ icons give exact ranges; nudge and watch the difference.',
     },
     {
-        // `#ragToggle` itself is a visually-hidden checkbox (0×0); anchor the
-        // visible "Enable RAG" row instead (unique existing class, no new id).
         id: 's-rag',
-        target: '.toggle-label',
+        target: '#ragThresholdSlider',
         placement: 'left',
         opensPanel: 'settings',
         track: 'settings',
         scrollIntoView: true,
         eyebrow: 'RETRIEVAL',
         title: 'Tune retrieval',
-        body: 'Toggle RAG on or off, and set the similarity threshold — lower pulls in more passages, higher keeps only the closest matches. The document and chunk counts here track what is searchable.',
+        body: 'Your documents are searched automatically before each answer. Set the similarity threshold — lower pulls in more passages, higher keeps only the closest matches. The document and chunk counts here track what is searchable.',
     },
     {
         id: 's-docs',

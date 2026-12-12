@@ -109,12 +109,8 @@
                             </div>
                         </div>
                         <div class="status-section">
-                            <h4>RAG system</h4>
+                            <h4>Documents (searched automatically)</h4>
                             <div class="status-info">
-                                <div class="status-item">
-                                    <span class="status-label">Status</span>
-                                    <span class="status-value" id="statusRAG">Disabled</span>
-                                </div>
                                 <div class="status-item">
                                     <span class="status-label">Documents</span>
                                     <span class="status-value" id="statusDocs">0 documents</span>
@@ -405,29 +401,15 @@
                     <section class="settings-section">
                         <h3>
                             <span class="label-with-info">
-                                RAG settings
-                                <span class="info-icon" tabindex="0" aria-label="RAG Settings information">
+                                Documents
+                                <span class="info-icon" tabindex="0" aria-label="Documents information">
                                     i
-                                    <span class="tooltip">Retrieval-Augmented Generation allows the AI to search through your uploaded documents to provide more accurate, context-aware responses based on your specific content.</span>
+                                    <span class="tooltip">Add documents and the AI searches them by itself before each answer. When a part of a document matches your question, the answer uses it and shows the source. With no documents, or no match, the AI answers normally.</span>
                                 </span>
                             </span>
                         </h3>
 
                         <div class="form-group">
-                            <label class="toggle-label">
-                                <input type="checkbox" id="ragToggle" class="toggle-input" checked>
-                                <span class="toggle-switch"></span>
-                                <span class="toggle-text">
-                                    Enable RAG
-                                    <span class="info-icon" tabindex="0" aria-label="Enable RAG information">
-                                        i
-                                        <span class="tooltip">When enabled, the AI will search your uploaded documents for relevant information before generating responses. This provides more accurate answers based on your content.</span>
-                                    </span>
-                                </span>
-                            </label>
-                        </div>
-
-                        <div class="form-group" id="ragThresholdContainer" style="display: block;">
                             <label for="ragThresholdSlider">
                                 <span class="label-with-info">
                                     Similarity Threshold <span id="ragThresholdValue">0.2</span>

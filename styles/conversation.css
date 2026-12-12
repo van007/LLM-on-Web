@@ -528,13 +528,6 @@
 }
 
 /* JS sets hard-coded inline colours; override them to the theme. */
-.no-sources-note {
-    color: var(--ink-secondary) !important;
-    font-style: normal !important;
-    font-size: var(--text-xs) !important;
-    margin-top: 12px !important;
-}
-
 .rag-status {
     align-self: center;
     margin: 0 !important;

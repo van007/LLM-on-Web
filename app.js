@@ -25,7 +25,6 @@ class LLMWebApp {
             temperature: 1.0,
             topP: 0.9,
             maxTokens: 2048,
-            ragEnabled: true,
             ragThreshold: 0.2,
             messages: [],
             llmPipeline: null,
@@ -69,8 +68,6 @@ class LLMWebApp {
             topPValue: document.getElementById('topPValue'),
             maxTokensSlider: document.getElementById('maxTokensSlider'),
             maxTokensValue: document.getElementById('maxTokensValue'),
-            ragToggle: document.getElementById('ragToggle'),
-            ragThresholdContainer: document.getElementById('ragThresholdContainer'),
             ragThresholdSlider: document.getElementById('ragThresholdSlider'),
             ragThresholdValue: document.getElementById('ragThresholdValue'),
             fileDropZone: document.getElementById('fileDropZone'),
@@ -92,7 +89,6 @@ class LLMWebApp {
             statusTemp: document.getElementById('statusTemp'),
             statusTopP: document.getElementById('statusTopP'),
             statusMaxTokens: document.getElementById('statusMaxTokens'),
-            statusRAG: document.getElementById('statusRAG'),
             statusDocs: document.getElementById('statusDocs')
         };
     }
@@ -171,20 +167,6 @@ class LLMWebApp {
             this.state.maxTokens = parseInt(e.target.value);
             this.elements.maxTokensValue.textContent = this.state.maxTokens;
             this.saveSettings();
-        });
-
-        this.elements.ragToggle.addEventListener('change', (e) => {
-            this.state.ragEnabled = e.target.checked;
-            this.saveSettings();
-            // Show/hide threshold slider
-            if (this.elements.ragThresholdContainer) {
-                this.elements.ragThresholdContainer.style.display = e.target.checked ? 'block' : 'none';
-            }
-            // Update chat UI with RAG state if it's initialized
-            if (this.state.chatUI && typeof this.state.chatUI.setRAGEnabled === 'function') {
-                this.state.chatUI.setRAGEnabled(this.state.ragEnabled);
-                this.state.chatUI.setRAGThreshold(this.state.ragThreshold);
-            }
         });
 
         this.elements.ragThresholdSlider?.addEventListener('input', (e) => {
@@ -363,9 +345,6 @@ class LLMWebApp {
 
             // Set initial RAG state in chat UI
             if (this.state.chatUI) {
-                if (this.state.ragEnabled) {
-                    this.state.chatUI.setRAGEnabled(this.state.ragEnabled);
-                }
                 this.state.chatUI.setRAGThreshold(this.state.ragThreshold);
                 this.state.chatUI.refreshTokenCount(); // swap the guess for the real tokenizer count
             }
@@ -496,7 +475,6 @@ class LLMWebApp {
         this.elements.statusMaxTokens.textContent = this.state.maxTokens;
 
         // Update RAG status
-        this.elements.statusRAG.textContent = this.state.ragEnabled ? 'Enabled' : 'Disabled';
 
         // Update document count
         if (this.state.vectorStoreReady) {
@@ -526,7 +504,7 @@ class LLMWebApp {
 
         try {
             // Use the enhanced chat UI with RAG support
-            await sendChatMessage(input, this.state.ragEnabled);
+            await sendChatMessage(input);
         } catch (error) {
             logger.error('Generation error:', error);
         } finally {
@@ -813,7 +791,6 @@ class LLMWebApp {
             temperature: this.state.temperature,
             topP: this.state.topP,
             maxTokens: this.state.maxTokens,
-            ragEnabled: this.state.ragEnabled,
             ragThreshold: this.state.ragThreshold
         };
         localStorage.setItem('llm-web-settings', JSON.stringify(settings));
@@ -834,11 +811,9 @@ class LLMWebApp {
             this.elements.topPValue.textContent = this.state.topP;
             this.elements.maxTokensSlider.value = this.state.maxTokens;
             this.elements.maxTokensValue.textContent = this.state.maxTokens;
-            this.elements.ragToggle.checked = this.state.ragEnabled;
             if (this.elements.ragThresholdSlider) {
                 this.elements.ragThresholdSlider.value = this.state.ragThreshold || 0.2;
                 this.elements.ragThresholdValue.textContent = this.state.ragThreshold || 0.2;
-                this.elements.ragThresholdContainer.style.display = this.state.ragEnabled ? 'block' : 'none';
             }
         }
     }

@@ -21,7 +21,6 @@ class ChatUI {
         this.isGenerating = false;
         this.abortController = null;
         this.currentSessionId = null;
-        this.ragEnabled = false;
         this.ragThreshold = 0.2;
         this.currentSources = [];
         this.chatTokens = 0;
@@ -48,9 +47,6 @@ class ChatUI {
 
         // Every save, delete or clear changes the chat's token total
         document.addEventListener('chats-changed', () => this.refreshTokenCount());
-
-        // Restore RAG state
-        this.ragEnabled = this.elements.ragToggle?.checked || false;
 
         return true;
     }
@@ -167,13 +163,14 @@ class ChatUI {
         }
     }
 
-    async sendMessage(content, useRAG = null) {
+    async sendMessage(content) {
         if (this.isGenerating) {
             logger.warn('Generation already in progress');
             return;
         }
 
-        const shouldUseRAG = useRAG !== null ? useRAG : this.ragEnabled;
+        // RAG is automatic: search only when there are documents to search.
+        const shouldUseRAG = ((await vectorStore.getStats().catch(() => null))?.chunks || 0) > 0;
 
         // Clear welcome message
         const welcomeMessage = this.elements.chatTranscript.querySelector('.welcome-message');
@@ -198,13 +195,13 @@ class ChatUI {
             // Prepare messages
             let messages = await this.getConversationHistory();
 
-            // Apply RAG if enabled
+            // Apply RAG when documents exist
             if (shouldUseRAG) {
                 // Show RAG processing status
                 const ragStatus = document.createElement('div');
                 ragStatus.className = 'rag-status';
                 ragStatus.style.cssText = 'padding: 8px; margin: 8px 0; background: #f0f4f8; border-radius: 4px; font-size: 0.9em; color: #666;';
-                ragStatus.textContent = 'Searching knowledge base...';
+                ragStatus.textContent = 'Searching your documents…';
                 this.elements.chatTranscript.appendChild(ragStatus);
 
                 const ragResult = await ragPipeline.processQuery(content, {
@@ -231,10 +228,8 @@ class ChatUI {
                         ];
                     }
                 } else {
-                    // No context found - show warning and proceed without RAG
-                    ragStatus.textContent = 'No relevant documents found. Answering without additional context.';
-                    ragStatus.style.background = '#fff3cd';
-                    ragStatus.style.color = '#856404';
+                    // Nothing matched: a normal question, so stay quiet.
+                    ragStatus.remove();
 
                     // Fall back to regular conversation
                     messages = await this.getConversationHistory();
@@ -310,13 +305,6 @@ class ChatUI {
                     if (sources && sources.length > 0) {
                         this.addSourcesToMessage(messageElement, sources);
                         logger.log(`[ChatUI] Response generated with ${sources.length} sources`);
-                    } else if (shouldUseRAG) {
-                        // Add note that no sources were used despite RAG being enabled
-                        const noSourcesNote = document.createElement('div');
-                        noSourcesNote.className = 'no-sources-note';
-                        noSourcesNote.style.cssText = 'font-size: 0.85em; color: #888; margin-top: 8px; font-style: italic;';
-                        noSourcesNote.textContent = 'Answered without document context';
-                        messageElement.appendChild(noSourcesNote);
                     }
 
                     // Save assistant message
@@ -747,10 +735,6 @@ class ChatUI {
         }
     }
 
-    setRAGEnabled(enabled) {
-        this.ragEnabled = enabled;
-    }
-
     setRAGThreshold(threshold) {
         this.ragThreshold = threshold;
         logger.log(`[ChatUI] RAG threshold set to ${threshold}`);
@@ -778,8 +762,8 @@ export async function initializeChatUI(elements) {
     return chatUI;  // Return the chatUI instance, not the initialization result
 }
 
-export async function sendChatMessage(content, useRAG) {
-    return chatUI.sendMessage(content, useRAG);
+export async function sendChatMessage(content) {
+    return chatUI.sendMessage(content);
 }
 
 export async function stopChatGeneration() {
