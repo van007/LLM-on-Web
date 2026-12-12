@@ -14,6 +14,7 @@ import { initializeEmbedder } from './embeddings/embedder.js';
 import { processFiles } from './utils/text.js';
 import logger from './utils/logger.js';
 import onboarding from './onboarding/onboarding.js';
+import { openSetup } from './onboarding/setup.js';
 
 class LLMWebApp {
     constructor() {
@@ -331,6 +332,10 @@ class LLMWebApp {
 
     async initialize() {
         this.updateStatus('loading', 'Initializing...');
+        // First run: the setup window shows the sizes and waits for the user.
+        // The guided tour starts after it closes.
+        const setup = await openSetup();
+        if (!setup) onboarding.init();
 
         try {
             // Initialize vector store first
@@ -343,6 +348,7 @@ class LLMWebApp {
 
             // Set up progress monitoring
             onProgress((event) => {
+                setup?.progress(event);
                 if (event.status === 'progress') {
                     const progress = Math.round(event.progress || 0);
                     this.updateStatus('loading', `Loading models... ${progress}%`);
@@ -354,6 +360,8 @@ class LLMWebApp {
             // Chat UI first: saved chats can be read while the models load
             this.state.chatUI = await initializeChatUI(this.elements);
             this.renderHistory();
+
+            if (setup) await setup.started;
 
             const llmModel = this.elements.llmModelSelect.value;
             const embeddingModel = this.elements.embeddingModelSelect.value;
@@ -374,6 +382,7 @@ class LLMWebApp {
             this.state.isReady = true;
             this.syncSendBtn();
             this.updateStatus('ready', 'Ready');
+            if (setup) { setup.done(); onboarding.init(); }
 
             const welcomeMessage = this.elements.chatTranscript.querySelector('.welcome-message');
             if (welcomeMessage && this.state.messages.length === 0) {
@@ -382,6 +391,7 @@ class LLMWebApp {
         } catch (error) {
             logger.error('Initialization error:', error);
             this.updateStatus('error', 'Failed to load models');
+            if (setup) return setup.fail();
             this.showError('Failed to initialize the app. Please refresh and try again.');
         }
     }
@@ -1359,8 +1369,6 @@ new LLMWebApp();
 // already parsed and the header / anchor targets exist. init() installs the
 // header "replay tour" control and auto-starts the tour on a first or
 // post-upgrade launch; it reads live app state and never blocks the app.
-onboarding.init();
-
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
         navigator.serviceWorker.register('/sw.js').then(

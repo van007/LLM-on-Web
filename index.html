@@ -364,14 +364,16 @@
                         </div>
 
                         <div class="form-group">
-                            <span class="label-with-info">
-                                Thinking
-                                <span class="info-icon" tabindex="0" aria-label="Thinking information">
-                                    i
-                                    <span class="tooltip">On: the model thinks before it answers. Better answers, but slower. Off: it answers at once. The model supports only on or off.</span>
+                            <label id="thinkingLabel">
+                                <span class="label-with-info">
+                                    Thinking
+                                    <span class="info-icon" tabindex="0" aria-label="Thinking information">
+                                        i
+                                        <span class="tooltip">On: the model thinks before it answers. Better answers, but slower. Off: it answers at once. The model supports only on or off.</span>
+                                    </span>
                                 </span>
-                            </span>
-                            <div class="presets" role="group" aria-label="Thinking">
+                            </label>
+                            <div class="presets" role="group" aria-labelledby="thinkingLabel">
                                 <button type="button" class="preset" data-think="false" aria-pressed="false">Off</button>
                                 <button type="button" class="preset" data-think="true" aria-pressed="true">On</button>
                             </div>
@@ -541,6 +543,34 @@
         </main>
     </div>
 
+
+    <!-- First-run setup: model sizes, consent, download progress (onboarding/setup.js). -->
+    <dialog id="setupDialog" class="setup" aria-labelledby="setupTitle" aria-describedby="setupLede">
+        <div class="welcome-sprout setup-sprout" aria-hidden="true"></div>
+        <h2 id="setupTitle" class="setup-title">Set up your private AI</h2>
+        <p id="setupLede" class="setup-lede">These models download once and stay in your browser. After that, the app works offline. Nothing you type leaves this device.</p>
+        <ul class="setup-models">
+            <li data-model="llm">
+                <span class="setup-name">Language model</span>
+                <span class="setup-size" data-size>668 MB</span>
+                <span class="setup-meta">Qwen3.5 0.8B · writes the replies</span>
+                <progress max="1" value="0" aria-label="Language model download"></progress>
+            </li>
+            <li data-model="embedder">
+                <span class="setup-name">Search model</span>
+                <span class="setup-size" data-size>55 MB</span>
+                <span class="setup-meta">Granite Embedding · finds text in your documents</span>
+                <progress max="1" value="0" aria-label="Search model download"></progress>
+            </li>
+            <li class="setup-later">
+                <span class="setup-name">Voice model</span>
+                <span class="setup-size" data-voice-size>326 MB</span>
+                <span class="setup-meta">Kokoro 82M · downloads later, on your first Play</span>
+            </li>
+        </ul>
+        <p class="setup-status" role="status"></p>
+        <button type="button" id="setupGo" class="ob-btn ob-next setup-go">Download 723 MB</button>
+    </dialog>
 
     <!-- First-launch guided tour overlay root (new layer only; the engine fills
          and toggles this — no existing element or id is changed). -->

@@ -42,7 +42,7 @@ const STEPS = [
         blocking: false,
         eyebrow: 'STATUS',
         title: 'Models load here',
-        body: 'On first run the language and embedding models download once, then cache for offline reuse. Watch this pill — its dot shifts from amber to green when everything is ready. The download runs in the background, so keep touring.',
+        body: 'This pill shows the model state. A green dot means everything is ready. The models are cached in your browser, so the app also works offline.',
     },
     {
         id: 'ask',
@@ -51,7 +51,7 @@ const STEPS = [
         gateOn: 'models-ready',
         eyebrow: 'CHAT',
         title: 'Ask anything',
-        body: 'Type a message and press Enter to send. Replies stream in token by token, and you can stop generation at any time. If a model is still loading, your message sends the moment it is ready.',
+        body: 'Type a message and press Enter to send. Replies stream in token by token, and you can stop generation at any time.',
     },
     {
         id: 'docs',
@@ -143,6 +143,17 @@ const SETTINGS_STEPS = [
         eyebrow: 'SAMPLING',
         title: 'Shape the replies',
         body: 'Temperature, Top-p, and Max Tokens control how random, focused, and long responses get — the header readouts mirror them live. The ⓘ icons give exact ranges; nudge and watch the difference.',
+    },
+    {
+        id: 's-thinking',
+        target: '.presets[aria-labelledby="thinkingLabel"]',
+        placement: 'left',
+        opensPanel: 'settings',
+        track: 'settings',
+        scrollIntoView: true,
+        eyebrow: 'THINKING',
+        title: 'Think first, or answer fast',
+        body: 'On: the model reasons step by step before it answers. Answers are better, but slower. Off: it answers at once. Your choice is saved for next time.',
     },
     {
         id: 's-rag',
