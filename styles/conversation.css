@@ -1,5 +1,5 @@
 /* Conversation: transcript, welcome state, messages, markdown, sources, feedback, TTS controls.
-   Tokens: styles/tokens.css. Direction: .impeccable/redesign/direction.md
+   Tokens: styles/tokens.css. Design system: DESIGN.md
    Contrast rule: anything that can scroll over the hill band rides on an opaque
    surface (cards, bubbles, pills). Only the welcome heading and lede sit on the sky.
    Motion: transform and opacity only; base.css makes it all static under reduced motion. */

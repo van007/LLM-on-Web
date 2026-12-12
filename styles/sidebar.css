@@ -1,6 +1,6 @@
 /* Sidebar: settings panel, fields, sliders, toggles, tooltips, drop zone, documents, actions.
    A floating rounded card inset from the viewport edges (bottom sheet with scrim on mobile).
-   Tokens: styles/tokens.css. Direction: .impeccable/redesign/direction.md */
+   Tokens: styles/tokens.css. Design system: DESIGN.md */
 
 .sidebar {
     /* Local: quiet track for the off toggle, derived from tokens. */

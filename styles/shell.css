@@ -1,5 +1,5 @@
 /* Shell: app frame, header, logo/title, status pill + details popover, header buttons state, main layout.
-   Tokens: styles/tokens.css. Direction: .impeccable/redesign/direction.md
+   Tokens: styles/tokens.css. Design system: DESIGN.md
    Stacking: .app-header and .status-container must not create a stacking
    context (no transform, z-index or animation on them), so the status popover
    (z 200) and the injected help menu (.ob-help-menu, z 900) layer globally. */

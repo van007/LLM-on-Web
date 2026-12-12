@@ -3,7 +3,7 @@
    One accent hue (--accent); everything green derives from it.
    Light is the default; dark applies via [data-theme="dark"] (set before
    paint by index.html) or, as a fallback, the system preference.
-   Contract and rationale: .impeccable/redesign/direction.md
+   Contract and rationale: DESIGN.md
    ========================================================================== */
 
 :root {

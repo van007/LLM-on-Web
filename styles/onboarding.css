@@ -1,5 +1,5 @@
 /* Onboarding: guided tour overlay, card, spotlight, help menu.
-   Tokens: styles/tokens.css. Direction: .impeccable/redesign/direction.md
+   Tokens: styles/tokens.css. Design system: DESIGN.md
 
    The tour card is a floating --surface panel (--radius-panel, --shadow-3)
    that rises in. The dim is --scrim; anchored steps cut a soft rounded window
