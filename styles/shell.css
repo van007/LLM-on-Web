@@ -191,7 +191,7 @@
     padding: 20px;
 }
 
-.status-section h4 {
+.status-section h2 {
     display: inline-block;
     padding: 3px 10px;
     margin-bottom: var(--space);

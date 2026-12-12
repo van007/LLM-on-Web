@@ -12,6 +12,15 @@
         "rule": "overused-font",
         "value": "geist mono",
         "createdAt": "2026-12-12T13:27:22.798Z"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-12T20:57:04.703Z",
+        "reason": "Claude: both hits are the 'flow' shimmer on the model-loading bar and the TTS playback progress bar; motion tracks real progress, not scrolling content"
       }
     ]
   }
