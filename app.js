@@ -7,7 +7,8 @@ import {
     getVectorStoreStats,
     getAllDocuments,
     deleteDocument,
-    clearAllDocuments
+    clearAllDocuments,
+    reindexIfModelChanged
 } from './embeddings/store.js';
 import { initializeEmbedder } from './embeddings/embedder.js';
 import { processFiles } from './utils/text.js';
@@ -23,7 +24,7 @@ class LLMWebApp {
             backend: 'auto',
             temperature: 1.0,
             topP: 0.9,
-            maxTokens: 256,
+            maxTokens: 2048,
             ragEnabled: true,
             ragThreshold: 0.2,
             messages: [],
@@ -356,7 +357,8 @@ class LLMWebApp {
             await this.loadModels(llmModel, embeddingModel, backend);
 
             // Initialize embedder with the loaded pipeline
-            await initializeEmbedder(embeddingModel, { device: backend });
+            await initializeEmbedder(embeddingModel, { device: backend, dtype: 'q8' });
+            if (this.state.vectorStoreReady) await reindexIfModelChanged(embeddingModel);
 
 
             // Set initial RAG state in chat UI
@@ -393,15 +395,15 @@ class LLMWebApp {
     async loadModels(llmModel, embeddingModel, backend) {
         const device = backend;
 
-        // Load LLM with proper quantization for Qwen2.5
+        // Qwen3.5 ships split ONNX files; only the text parts load here
         this.state.llmPipeline = await loadLLM(llmModel, {
-            dtype: 'q4',
+            dtype: { embed_tokens: 'q4', decoder_model_merged: 'q4' },
             device
         });
 
-        // Load embedder with fp32 for all-MiniLM
+        // Load embedder (q8 = 52 MB)
         this.state.embeddingPipeline = await loadEmbedder(embeddingModel, {
-            dtype: 'fp32',
+            dtype: 'q8',
             device
         });
     }
@@ -821,6 +823,7 @@ class LLMWebApp {
         const stored = localStorage.getItem('llm-web-settings');
         if (stored) {
             const settings = JSON.parse(stored);
+            if (settings.maxTokens === 256) settings.maxTokens = 2048; // old default is too short for thinking
             Object.assign(this.state, settings);
 
             this.elements.backendSelect.value = this.state.backend;

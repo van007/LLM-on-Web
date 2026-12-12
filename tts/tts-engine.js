@@ -31,7 +31,7 @@ export class TTSEngine {
             };
 
             this.model = await KokoroTTS.from_pretrained(
-                'onnx-community/Kokoro-82M-ONNX',
+                'onnx-community/Kokoro-82M-v1.0-ONNX',
                 modelConfig
             );
 

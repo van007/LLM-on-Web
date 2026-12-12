@@ -41,7 +41,7 @@ class ModelLoader {
         return true;
     }
 
-    async loadLLM(modelId = 'onnx-community/Qwen2.5-0.5B-Instruct', options = {}) {
+    async loadLLM(modelId = 'onnx-community/Qwen3.5-0.8B-ONNX', options = {}) {
         if (!this.isInitialized) {
             await this.initTransformers(options);
         }
@@ -82,13 +82,13 @@ class ModelLoader {
         }
     }
 
-    async loadEmbedder(modelId = 'Xenova/all-MiniLM-L6-v2', options = {}) {
+    async loadEmbedder(modelId = 'onnx-community/granite-embedding-small-english-r2-ONNX', options = {}) {
         if (!this.isInitialized) {
             await this.initTransformers(options);
         }
 
         const device = this.detectDevice(options.device);
-        const dtype = options.dtype || 'fp32';
+        const dtype = options.dtype || 'q8';
 
         logger.log(`[ModelLoader] Loading embedder: ${modelId} with dtype: ${dtype} on device: ${device}`);
 

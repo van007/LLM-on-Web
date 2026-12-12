@@ -8,7 +8,7 @@ class Embedder {
         this.dimensions = null;
     }
 
-    async initialize(modelId = 'Xenova/all-MiniLM-L6-v2', options = {}) {
+    async initialize(modelId = 'onnx-community/granite-embedding-small-english-r2-ONNX', options = {}) {
         if (this.pipeline && this.modelId === modelId) {
             return this.pipeline;
         }
@@ -17,7 +17,7 @@ class Embedder {
         this.pipeline = await modelLoader.loadEmbedder(modelId, options);
 
         // Get embedding dimensions by generating a test embedding
-        const testEmbedding = await this.embed('test', { pooling: 'mean', normalize: true });
+        const testEmbedding = await this.embed('test');
         this.dimensions = testEmbedding.length;
         logger.log(`[Embedder] Initialized with ${this.dimensions} dimensions`);
 
@@ -30,7 +30,7 @@ class Embedder {
         }
 
         const defaultOptions = {
-            pooling: 'mean',
+            pooling: 'cls', // granite-embedding r2 uses CLS pooling
             normalize: true
         };
 

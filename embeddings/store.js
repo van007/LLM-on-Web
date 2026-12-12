@@ -236,6 +236,18 @@ class VectorStore {
         });
     }
 
+    // Vectors from another embedding model do not match: rebuild them from the stored chunk text.
+    async reindexIfModelChanged(modelId) {
+        const config = await this.helper.get(this.stores.metadata, 'config');
+        if (config.embedModel === modelId) return;
+        const chunks = await this.helper.getAll(this.stores.chunks);
+        for (const chunk of chunks) {
+            await this.storeVector(chunk.id, await embedder.embed(chunk.text));
+        }
+        logger.log(`[VectorStore] Re-indexed ${chunks.length} chunks for ${modelId}`);
+        await this.helper.put(this.stores.metadata, { ...config, embedModel: modelId });
+    }
+
     async getVector(chunkId) {
         const record = await this.helper.get(this.stores.vectors, chunkId);
         if (!record) return null;
@@ -430,6 +442,10 @@ export { vectorStore, VectorStore };
 
 export async function initializeVectorStore() {
     return vectorStore.initialize();
+}
+
+export async function reindexIfModelChanged(modelId) {
+    return vectorStore.reindexIfModelChanged(modelId);
 }
 
 export async function addDocument(content, metadata) {

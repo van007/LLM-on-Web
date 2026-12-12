@@ -292,7 +292,7 @@
                                 </span>
                             </label>
                             <select id="llmModelSelect" class="form-control">
-                                <option value="onnx-community/Qwen2.5-0.5B-Instruct">Qwen2.5-0.5B-Instruct (500M)</option>
+                                <option value="onnx-community/Qwen3.5-0.8B-ONNX">Qwen3.5-0.8B (800M)</option>
                             </select>
                         </div>
 
@@ -309,7 +309,7 @@
                                 </span>
                             </label>
                             <select id="ttsModelSelect" class="form-control">
-                                <option value="onnx-community/Kokoro-82M-ONNX">Kokoro-82M-ONNX (82M)</option>
+                                <option value="onnx-community/Kokoro-82M-v1.0-ONNX">Kokoro-82M v1.0 (82M)</option>
                             </select>
                         </div>
 
@@ -324,7 +324,7 @@
                                 </span>
                             </label>
                             <select id="embeddingModelSelect" class="form-control">
-                                <option value="Xenova/all-MiniLM-L6-v2">all-MiniLM-L6-v2 (384 dims)</option>
+                                <option value="onnx-community/granite-embedding-small-english-r2-ONNX">Granite Embedding Small R2 (384 dims)</option>
                             </select>
                         </div>
                         </details>
@@ -383,7 +383,7 @@
                         <div class="form-group">
                             <label for="maxTokensSlider">
                                 <span class="label-with-info">
-                                    Max Tokens <span id="maxTokensValue">256</span>
+                                    Max Tokens <span id="maxTokensValue">2048</span>
                                     <span class="info-icon" tabindex="0" aria-label="Max Tokens information">
                                         i
                                         <span class="tooltip">Maximum length of the generated response. One token ≈ 0.75 words. Higher values allow longer responses but take more time to generate.</span>
@@ -394,10 +394,10 @@
                                 type="range"
                                 id="maxTokensSlider"
                                 class="slider"
-                                min="50"
-                                max="2048"
-                                step="50"
-                                value="256"
+                                min="64"
+                                max="4096"
+                                step="64"
+                                value="2048"
                             >
                         </div>
                     </section>

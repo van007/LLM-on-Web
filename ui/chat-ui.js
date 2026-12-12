@@ -6,6 +6,14 @@ import { vectorStore } from '../embeddings/store.js';
 import { addTTSButton, stopAllTTS } from '../tts/tts-ui.js';
 import logger from '../utils/logger.js';
 
+// Qwen3.5 thinks first: the prompt opens <think>, the reply closes it with </think>.
+// ponytail: text with no </think> counts as thinking; needs a flag if thinking is ever turned off.
+function splitThinking(text) {
+    const i = text.indexOf('</think>');
+    const thinking = (i === -1 ? text : text.slice(0, i)).replace('<think>', '').trim();
+    return { thinking, answer: i === -1 ? '' : text.slice(i + 8).trim(), done: i !== -1 };
+}
+
 class ChatUI {
     constructor() {
         this.elements = null;
@@ -140,6 +148,9 @@ class ChatUI {
             // Restore messages
             sessionMessages.forEach((msg, index) => {
                 const messageElement = this.createMessageElement(msg.role, msg.content);
+                if (msg.thinking) {
+                    messageElement.querySelector('.message-content').prepend(this.createThinkingBlock(msg.thinking, 'Thinking'));
+                }
                 if (msg.sources && msg.sources.length > 0) {
                     this.addSourcesToMessage(messageElement, msg.sources);
                 }
@@ -241,19 +252,30 @@ class ChatUI {
             // Create message element for streaming
             const messageElement = this.createMessageElement('assistant', '');
             const contentElement = messageElement.querySelector('.message-content');
+            const thinkingElement = this.createThinkingBlock('', 'Thinking…', true);
+            const answerElement = document.createElement('div');
+            answerElement.className = 'message-answer';
+            contentElement.append(thinkingElement, answerElement);
             this.elements.chatTranscript.appendChild(messageElement);
+            let thoughtSeconds = null;
 
             // Generate response with streaming
             await chatEngine.generateStream({
                 messages,
                 params: {
-                    maxNewTokens: this.elements.maxTokensSlider?.value || 256,
+                    maxNewTokens: this.elements.maxTokensSlider?.value || 2048,
                     temperature: parseFloat(this.elements.temperatureSlider?.value || 0.7),
                     topP: parseFloat(this.elements.topPSlider?.value || 0.9)
                 },
                 onToken: (token, stats) => {
                     responseText += token;
-                    contentElement.innerHTML = this.renderMarkdown(responseText);
+                    const { thinking, answer, done } = splitThinking(responseText);
+                    thinkingElement.querySelector('.thinking-body').textContent = thinking;
+                    if (done && thoughtSeconds === null) {
+                        thoughtSeconds = ((performance.now() - startTime) / 1000).toFixed(1);
+                        this.setThinkingLabel(thinkingElement, `Thought for ${thoughtSeconds}s`, false);
+                    }
+                    answerElement.innerHTML = this.renderMarkdown(answer);
                     this.scrollToBottom();
 
                     // Update stats
@@ -264,10 +286,18 @@ class ChatUI {
                     }
                 },
                 onDone: async (stats) => {
-                    // Add TTS button for the complete message
+                    const { thinking, answer } = splitThinking(stats.text || responseText);
+                    thinkingElement.querySelector('.thinking-body').textContent = thinking;
+                    if (!thinking) thinkingElement.remove();
+                    else if (!answer) {
+                        this.setThinkingLabel(thinkingElement, 'Stopped while thinking', false);
+                        answerElement.innerHTML = '<p class="thinking-cutoff">The reply ran out of tokens while thinking. Raise Max Tokens in Settings and ask again.</p>';
+                    }
+
+                    // Add TTS button for the complete message (the answer only, not the thinking)
                     const messageId = messageElement.dataset.messageId || `msg_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
                     messageElement.dataset.messageId = messageId;
-                    addTTSButton(messageElement, stats.text || responseText, messageId);
+                    if (answer) addTTSButton(messageElement, answer, messageId);
 
                     // Add sources if available
                     if (sources && sources.length > 0) {
@@ -283,7 +313,7 @@ class ChatUI {
                     }
 
                     // Save assistant message
-                    await this.saveMessage('assistant', stats.text || responseText, sources);
+                    await this.saveMessage('assistant', answer, sources, thinking);
 
                     // Update final stats
                     if (stats.tokensPerSecond) {
@@ -437,11 +467,26 @@ class ChatUI {
     }
 
     // Token total of every saved message in the open chat (new chat = 0)
+    // Folded box that holds the model's thinking, kept apart from the answer.
+    createThinkingBlock(thinking, label, active = false) {
+        const details = document.createElement('details');
+        details.className = 'thinking';
+        details.innerHTML = '<summary><span class="thinking-dot" aria-hidden="true"></span><span class="thinking-label"></span></summary><div class="thinking-body"></div>';
+        details.querySelector('.thinking-body').textContent = thinking;
+        this.setThinkingLabel(details, label, active);
+        return details;
+    }
+
+    setThinkingLabel(details, label, active) {
+        details.querySelector('.thinking-label').textContent = label;
+        details.classList.toggle('is-thinking', active);
+    }
+
     async refreshTokenCount() {
         const sessionId = this.currentSessionId;
         const messages = (await this.chatStore.getAll()).filter(m => m.sessionId === sessionId);
         if (sessionId !== this.currentSessionId) return; // chat changed while reading
-        this.chatTokens = messages.reduce((n, m) => n + this.countTokens(m.content || ''), 0);
+        this.chatTokens = messages.reduce((n, m) => n + this.countTokens((m.thinking || '') + (m.content || '')), 0);
         this.showTokens(this.chatTokens);
     }
 
@@ -466,13 +511,14 @@ class ChatUI {
         return sessionMessages;
     }
 
-    async saveMessage(role, content, sources = null) {
+    async saveMessage(role, content, sources = null, thinking = null) {
         const message = {
             id: `${this.currentSessionId}_${Date.now()}`,
             sessionId: this.currentSessionId,
             role,
             content,
             sources,
+            ...(thinking && { thinking }),
             timestamp: Date.now()
         };
 

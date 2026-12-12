@@ -61,7 +61,8 @@ class ChatEngine {
             do_sample: params.temperature > 0,
             repetition_penalty: params.repetitionPenalty || 1.1,
             pad_token_id: pipeline.tokenizer.pad_token_id,
-            eos_token_id: pipeline.tokenizer.eos_token_id
+            eos_token_id: pipeline.tokenizer.eos_token_id,
+            tokenizer_encode_kwargs: { enable_thinking: true } // Qwen3.5 thinks only when asked
         };
 
         const maxTime = params.maxTime || 120000;
@@ -97,7 +98,7 @@ class ChatEngine {
                         return;
                     }
 
-                    if (generatedText.length > (params.maxLength || 4096)) {
+                    if (generatedText.length > (params.maxLength || 16384)) {
                         this.stop();
                         return;
                     }
@@ -189,7 +190,8 @@ class ChatEngine {
     formatMessages(messages, systemPrompt) {
         const formattedMessages = [];
 
-        if (systemPrompt) {
+        // The default system prompt is only a fallback when the caller sent none.
+        if (systemPrompt && !(Array.isArray(messages) && messages.some(m => m.role === 'system'))) {
             formattedMessages.push({
                 role: 'system',
                 content: systemPrompt
@@ -210,7 +212,10 @@ class ChatEngine {
             formattedMessages.push(messages);
         }
 
-        return formattedMessages;
+        // Qwen3.5's template allows one system message, only at the start: merge them there.
+        const system = formattedMessages.filter(m => m.role === 'system').map(m => m.content).join('\n\n');
+        const rest = formattedMessages.filter(m => m.role !== 'system');
+        return system ? [{ role: 'system', content: system }, ...rest] : rest;
     }
 
     shouldStop(text) {
