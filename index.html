@@ -364,6 +364,20 @@
                         </div>
 
                         <div class="form-group">
+                            <span class="label-with-info">
+                                Thinking
+                                <span class="info-icon" tabindex="0" aria-label="Thinking information">
+                                    i
+                                    <span class="tooltip">On: the model thinks before it answers. Better answers, but slower. Off: it answers at once. The model supports only on or off.</span>
+                                </span>
+                            </span>
+                            <div class="presets" role="group" aria-label="Thinking">
+                                <button type="button" class="preset" data-think="false" aria-pressed="false">Off</button>
+                                <button type="button" class="preset" data-think="true" aria-pressed="true">On</button>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
                             <label for="topPSlider">
                                 <span class="label-with-info">
                                     Top-p <span id="topPValue">0.9</span>

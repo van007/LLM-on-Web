@@ -8,8 +8,9 @@ import { addTTSButton, stopAllTTS } from '../tts/tts-ui.js';
 import logger from '../utils/logger.js';
 
 // Qwen3.5 thinks first: the prompt opens <think>, the reply closes it with </think>.
-// ponytail: text with no </think> counts as thinking; needs a flag if thinking is ever turned off.
-function splitThinking(text) {
+// With thinking off, the prompt closes <think> itself, so all output is the answer.
+function splitThinking(text, thinkingOn = true) {
+    if (!thinkingOn) return { thinking: '', answer: text.trim(), done: true };
     const i = text.indexOf('</think>');
     const thinking = (i === -1 ? text : text.slice(0, i)).replace('<think>', '').trim();
     return { thinking, answer: i === -1 ? '' : text.slice(i + 8).trim(), done: i !== -1 };
@@ -252,21 +253,30 @@ class ChatUI {
                 ? [ragPipeline.buildPromptWithContext(content, context)[0], ...history.slice(1)]
                 : history;
 
+            // Stopped while searching: drop the empty reply, do not start the model.
+            if (this.abortController.signal.aborted) {
+                messageElement.remove();
+                return;
+            }
+
             // Generate response with streaming
+            const thinkingOn = document.querySelector('.preset[data-think="false"]')?.getAttribute('aria-pressed') !== 'true';
             await chatEngine.generateStream({
                 messages,
                 params: {
                     maxNewTokens: this.elements.maxTokensSlider?.value || 4096,
                     temperature: parseFloat(this.elements.temperatureSlider?.value || 0.7),
-                    topP: parseFloat(this.elements.topPSlider?.value || 0.9)
+                    topP: parseFloat(this.elements.topPSlider?.value || 0.9),
+                    thinking: thinkingOn
                 },
                 onToken: (token, stats) => {
                     if (!responseText) {
+                        if (!thinkingOn) thinkingElement.remove();
                         thinkStart = performance.now();
                         this.setThinkingLabel(thinkingElement, 'Thinking…', true);
                     }
                     responseText += token;
-                    const { thinking, answer, done } = splitThinking(responseText);
+                    const { thinking, answer, done } = splitThinking(responseText, thinkingOn);
                     // Follow the end only while the reader is already at the bottom.
                     const atEnd = thinkingBody.scrollHeight - thinkingBody.scrollTop - thinkingBody.clientHeight < 24;
                     thinkingBody.textContent = thinking;
@@ -287,7 +297,8 @@ class ChatUI {
                     }
                 },
                 onDone: async (stats) => {
-                    const { thinking, answer } = splitThinking(stats.text || responseText);
+                    const { thinking, answer } = splitThinking(stats.text || responseText, thinkingOn);
+                    if (stats.aborted && !thinking && !answer) { messageElement.remove(); return; } // stopped before any word
                     thinkingElement.querySelector('.thinking-body').textContent = thinking;
                     if (!thinking) thinkingElement.remove();
                     else if (!answer) {

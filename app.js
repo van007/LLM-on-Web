@@ -23,6 +23,7 @@ class LLMWebApp {
             isGenerating: false,
             backend: 'auto',
             temperature: 1.0,
+            thinking: true,
             topP: 0.9,
             maxTokens: 4096,
             ragThreshold: 0.2,
@@ -96,6 +97,7 @@ class LLMWebApp {
 
     bindEvents() {
         this.elements.chatInput.addEventListener('keydown', (e) => this.handleInputKeydown(e));
+        this.elements.chatInput.addEventListener('input', () => this.syncSendBtn());
         this.elements.sendBtn.addEventListener('click', () => this.sendMessage());
         this.elements.wikiBtn.addEventListener('click', () => {
             const on = this.elements.wikiBtn.getAttribute('aria-pressed') !== 'true';
@@ -108,7 +110,8 @@ class LLMWebApp {
             this.elements.chatInput.value = btn.dataset.prompt;
             this.elements.wikiBtn.setAttribute('aria-pressed', 'true'); // chips are Wikipedia questions
             this.adjustInputHeight();
-            if (this.elements.sendBtn.disabled || this.state.chatUI?.isGenerating) {
+            this.syncSendBtn();
+            if (!this.state.isReady || this.state.chatUI?.isGenerating) {
                 this.elements.chatInput.focus();
             } else {
                 this.sendMessage();
@@ -154,6 +157,14 @@ class LLMWebApp {
             this.elements.temperatureValue.textContent = this.state.temperature;
             this.syncTempPresets();
             this.saveSettings();
+        });
+
+        document.querySelectorAll('.preset[data-think]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                this.state.thinking = btn.dataset.think === 'true';
+                this.syncTempPresets();
+                this.saveSettings();
+            });
         });
 
         document.querySelectorAll('.preset[data-temp]').forEach((btn) => {
@@ -304,6 +315,11 @@ class LLMWebApp {
         this.elements.chatInput.focus();
     }
 
+    // Send works only when the model is ready and the box has text.
+    syncSendBtn() {
+        this.elements.sendBtn.disabled = !this.state.isReady || !this.elements.chatInput.value.trim();
+    }
+
     handleInputKeydown(e) {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
@@ -356,7 +372,7 @@ class LLMWebApp {
             }
 
             this.state.isReady = true;
-            this.elements.sendBtn.disabled = false;
+            this.syncSendBtn();
             this.updateStatus('ready', 'Ready');
 
             const welcomeMessage = this.elements.chatTranscript.querySelector('.welcome-message');
@@ -505,6 +521,7 @@ class LLMWebApp {
 
         this.elements.chatInput.value = '';
         this.adjustInputHeight();
+        this.syncSendBtn();
 
         this.updateStatus('generating', 'Generating...');
 
@@ -791,6 +808,9 @@ class LLMWebApp {
         document.querySelectorAll('.preset[data-temp]').forEach((btn) => {
             btn.setAttribute('aria-pressed', String(parseFloat(btn.dataset.temp) === this.state.temperature));
         });
+        document.querySelectorAll('.preset[data-think]').forEach((btn) => {
+            btn.setAttribute('aria-pressed', String(btn.dataset.think === String(this.state.thinking)));
+        });
     }
 
     saveSettings() {
@@ -799,6 +819,7 @@ class LLMWebApp {
             temperature: this.state.temperature,
             topP: this.state.topP,
             maxTokens: this.state.maxTokens,
+            thinking: this.state.thinking,
             ragThreshold: this.state.ragThreshold
         };
         localStorage.setItem('llm-web-settings', JSON.stringify(settings));

@@ -62,13 +62,14 @@ class ChatEngine {
             repetition_penalty: params.repetitionPenalty || 1.1,
             pad_token_id: pipeline.tokenizer.pad_token_id,
             eos_token_id: pipeline.tokenizer.eos_token_id,
-            tokenizer_encode_kwargs: { enable_thinking: true } // Qwen3.5 thinks only when asked
+            tokenizer_encode_kwargs: { enable_thinking: params.thinking !== false } // Qwen3.5 thinks only when asked
         };
 
         // Stop must halt the model itself, not only hide its tokens.
         const stopper = new InterruptableStoppingCriteria();
         generationParams.stopping_criteria = [stopper];
         this.abortController.signal?.addEventListener('abort', () => stopper.interrupt());
+        if (this.abortController.signal?.aborted) stopper.interrupt(); // a stop before we started fires no event
 
         try {
             const streamer = new TextStreamer(pipeline.tokenizer, {
@@ -112,10 +113,13 @@ class ChatEngine {
             this.metrics.generationTime = endTime - startTime;
             this.metrics.tokensGenerated = tokenCount;
 
-            const finalText = result[0].generated_text.at(-1).content;
+            // After a stop, keep only what the user saw, not the tokens made while halting.
+            const aborted = !!this.abortController?.signal?.aborted;
+            const finalText = aborted ? generatedText : result[0].generated_text.at(-1).content;
 
             if (onDone) {
                 onDone({
+                    aborted,
                     text: finalText,
                     tokens: tokenCount,
                     time: this.metrics.generationTime,
