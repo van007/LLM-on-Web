@@ -24,7 +24,7 @@ class LLMWebApp {
             backend: 'auto',
             temperature: 1.0,
             topP: 0.9,
-            maxTokens: 2048,
+            maxTokens: 4096,
             ragThreshold: 0.2,
             messages: [],
             llmPipeline: null,
@@ -47,6 +47,7 @@ class LLMWebApp {
             chatTranscript: document.getElementById('chatTranscript'),
             chatInput: document.getElementById('chatInput'),
             sendBtn: document.getElementById('sendBtn'),
+            wikiBtn: document.getElementById('wikiBtn'),
             stopBtn: document.getElementById('stopBtn'),
             tokenCounter: document.getElementById('tokenCounter'),
             timeCounter: document.getElementById('timeCounter'),
@@ -96,6 +97,10 @@ class LLMWebApp {
     bindEvents() {
         this.elements.chatInput.addEventListener('keydown', (e) => this.handleInputKeydown(e));
         this.elements.sendBtn.addEventListener('click', () => this.sendMessage());
+        this.elements.wikiBtn.addEventListener('click', () => {
+            const on = this.elements.wikiBtn.getAttribute('aria-pressed') !== 'true';
+            this.elements.wikiBtn.setAttribute('aria-pressed', String(on));
+        });
         // Quick prompts: fill the box; send at once when the model is ready and idle.
         document.getElementById('quickPrompts')?.addEventListener('click', (e) => {
             const btn = e.target.closest('.quick-prompt');
@@ -504,7 +509,9 @@ class LLMWebApp {
 
         try {
             // Use the enhanced chat UI with RAG support
-            await sendChatMessage(input);
+            const useWikipedia = this.elements.wikiBtn.getAttribute('aria-pressed') === 'true';
+            this.elements.wikiBtn.setAttribute('aria-pressed', 'false'); // one message only
+            await sendChatMessage(input, { useWikipedia });
         } catch (error) {
             logger.error('Generation error:', error);
         } finally {
@@ -800,7 +807,7 @@ class LLMWebApp {
         const stored = localStorage.getItem('llm-web-settings');
         if (stored) {
             const settings = JSON.parse(stored);
-            if (settings.maxTokens === 256) settings.maxTokens = 2048; // old default is too short for thinking
+            if (settings.maxTokens === 256 || settings.maxTokens === 2048) settings.maxTokens = 4096; // old defaults run out while thinking. ponytail: also resets a hand-picked 2048; add a settings version if that matters
             Object.assign(this.state, settings);
 
             this.elements.backendSelect.value = this.state.backend;

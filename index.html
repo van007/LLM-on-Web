@@ -205,6 +205,14 @@
                         ></textarea>
                         <div class="input-controls">
                             <button
+                                id="wikiBtn"
+                                type="button"
+                                class="btn"
+                                aria-pressed="false"
+                                aria-label="Search Wikipedia for this message"
+                                title="Search Wikipedia for this message (sends your question to wikipedia.org)"
+                            ><span aria-hidden="true">W</span></button>
+                            <button
                                 id="sendBtn"
                                 class="btn btn-primary"
                                 aria-label="Send message"
@@ -379,7 +387,7 @@
                         <div class="form-group">
                             <label for="maxTokensSlider">
                                 <span class="label-with-info">
-                                    Max Tokens <span id="maxTokensValue">2048</span>
+                                    Max Tokens <span id="maxTokensValue">4096</span>
                                     <span class="info-icon" tabindex="0" aria-label="Max Tokens information">
                                         i
                                         <span class="tooltip">Maximum length of the generated response. One token ≈ 0.75 words. Higher values allow longer responses but take more time to generate.</span>
@@ -393,7 +401,7 @@
                                 min="64"
                                 max="4096"
                                 step="64"
-                                value="2048"
+                                value="4096"
                             >
                         </div>
                     </section>

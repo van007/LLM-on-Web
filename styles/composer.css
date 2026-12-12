@@ -84,6 +84,34 @@
     border-radius: var(--radius-pill);
 }
 
+/* Wikipedia toggle: a serif W, so it reads as Wikipedia, not web search.
+   Off = quiet outline; on = filled ink, like a pressed key. */
+#wikiBtn {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--ink-secondary);
+    background: transparent;
+    color: var(--ink-secondary);
+    font-family: 'Linux Libertine', 'Georgia', 'Times New Roman', serif;
+    font-size: 20px;
+    line-height: 1;
+}
+
+#wikiBtn:hover {
+    color: var(--ink);
+    border-color: var(--ink);
+}
+
+#wikiBtn[aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--surface);
+}
+
 #sendBtn {
     background: var(--accent);
     color: var(--on-accent);

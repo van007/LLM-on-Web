@@ -1,4 +1,4 @@
-import { TextStreamer } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
+import { TextStreamer, InterruptableStoppingCriteria } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
 import { modelLoader } from './loader.js';
 import logger from '../utils/logger.js';
 
@@ -55,7 +55,7 @@ class ChatEngine {
         const formattedMessages = this.formatMessages(messages, systemPrompt);
 
         const generationParams = {
-            max_new_tokens: params.maxNewTokens || 256,
+            max_new_tokens: Number(params.maxNewTokens) || 256, // a string here becomes input_len + "2048" = no limit
             temperature: params.temperature ?? 1.0,
             top_p: params.topP ?? 0.9,
             do_sample: params.temperature > 0,
@@ -65,15 +65,10 @@ class ChatEngine {
             tokenizer_encode_kwargs: { enable_thinking: true } // Qwen3.5 thinks only when asked
         };
 
-        const maxTime = params.maxTime || 120000;
-        const timeoutId = setTimeout(() => {
-            if (this.isGenerating) {
-                this.stop();
-                if (onError) {
-                    onError(new Error('Generation timeout'));
-                }
-            }
-        }, maxTime);
+        // Stop must halt the model itself, not only hide its tokens.
+        const stopper = new InterruptableStoppingCriteria();
+        generationParams.stopping_criteria = [stopper];
+        this.abortController.signal?.addEventListener('abort', () => stopper.interrupt());
 
         try {
             const streamer = new TextStreamer(pipeline.tokenizer, {
@@ -94,12 +89,12 @@ class ChatEngine {
 
                     if (this.shouldStop(generatedText)) {
                         generatedText = this.trimStopSequence(generatedText);
-                        this.stop();
+                        stopper.interrupt();
                         return;
                     }
 
                     if (generatedText.length > (params.maxLength || 16384)) {
-                        this.stop();
+                        stopper.interrupt();
                         return;
                     }
 
@@ -117,7 +112,6 @@ class ChatEngine {
 
             const result = await pipeline(formattedMessages, generationParams);
 
-            clearTimeout(timeoutId);
 
             const endTime = performance.now();
             this.metrics.generationTime = endTime - startTime;
@@ -138,7 +132,6 @@ class ChatEngine {
             return finalText;
 
         } catch (error) {
-            clearTimeout(timeoutId);
 
             if (error.name === 'AbortError' || this.abortController?.signal?.aborted) {
                 logger.log('[ChatEngine] Generation aborted');

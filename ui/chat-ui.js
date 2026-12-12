@@ -3,6 +3,7 @@ import { chatEngine } from '../llm/chat-engine.js';
 import { modelLoader } from '../llm/loader.js';
 import { ragPipeline } from '../rag/rag.js';
 import { vectorStore } from '../embeddings/store.js';
+import { searchWikipedia } from '../rag/wikipedia.js';
 import { addTTSButton, stopAllTTS } from '../tts/tts-ui.js';
 import logger from '../utils/logger.js';
 
@@ -163,7 +164,7 @@ class ChatUI {
         }
     }
 
-    async sendMessage(content) {
+    async sendMessage(content, { useWikipedia = false } = {}) {
         if (this.isGenerating) {
             logger.warn('Generation already in progress');
             return;
@@ -192,59 +193,7 @@ class ChatUI {
         let sources = [];
 
         try {
-            // Prepare messages
-            let messages = await this.getConversationHistory();
-
-            // Apply RAG when documents exist
-            if (shouldUseRAG) {
-                // Show RAG processing status
-                const ragStatus = document.createElement('div');
-                ragStatus.className = 'rag-status';
-                ragStatus.style.cssText = 'padding: 8px; margin: 8px 0; background: #f0f4f8; border-radius: 4px; font-size: 0.9em; color: #666;';
-                ragStatus.textContent = 'Searching your documents…';
-                this.elements.chatTranscript.appendChild(ragStatus);
-
-                const ragResult = await ragPipeline.processQuery(content, {
-                    maxContextTokens: 1500,
-                    topK: 5,
-                    threshold: this.ragThreshold  // Use configurable threshold
-                });
-
-                // Update RAG status
-                if (ragResult.context && ragResult.sources.length > 0) {
-                    sources = ragResult.sources;
-                    messages = ragResult.messages;
-                    ragStatus.textContent = `Found ${ragResult.sources.length} relevant document${ragResult.sources.length > 1 ? 's' : ''}`;
-                    ragStatus.style.background = '#e8f4e8';
-                    ragStatus.style.color = '#2d7a2d';
-
-                    // Add conversation history after system message with context
-                    const history = await this.getConversationHistory();
-                    if (history.length > 1) {
-                        messages = [
-                            messages[0], // System message with context
-                            ...history.slice(0, -1), // Previous messages (excluding current)
-                            messages[1] // Current user message
-                        ];
-                    }
-                } else {
-                    // Nothing matched: a normal question, so stay quiet.
-                    ragStatus.remove();
-
-                    // Fall back to regular conversation
-                    messages = await this.getConversationHistory();
-                    messages.push({ role: 'user', content });
-
-                    logger.log('[ChatUI] RAG search returned no results, proceeding without context');
-                }
-
-                // Remove status after a delay
-                setTimeout(() => ragStatus.remove(), 5000);
-            } else {
-                messages.push({ role: 'user', content });
-            }
-
-            // Create message element for streaming
+            // Reply box first: its label says what happens before thinking starts.
             const messageElement = this.createMessageElement('assistant', '');
             const contentElement = messageElement.querySelector('.message-content');
             const thinkingElement = this.createThinkingBlock('', 'Thinking…', true);
@@ -252,20 +201,70 @@ class ChatUI {
             answerElement.className = 'message-answer';
             contentElement.append(thinkingElement, answerElement);
             this.elements.chatTranscript.appendChild(messageElement);
+            this.scrollToBottom();
             let thoughtSeconds = null;
+            let thinkStart = performance.now();
             const thinkingBody = thinkingElement.querySelector('.thinking-body');
             // Opening the box mid-stream jumps to the newest thinking.
             thinkingElement.addEventListener('toggle', () => { thinkingBody.scrollTop = thinkingBody.scrollHeight; });
+
+            // Gather context: your documents (automatic) and Wikipedia (only when asked).
+            let context = '';
+            const showNote = (text) => {
+                const note = document.createElement('div');
+                note.className = 'rag-status';
+                note.textContent = text;
+                messageElement.before(note);
+                setTimeout(() => note.remove(), 5000);
+            };
+
+            if (shouldUseRAG) {
+                this.setThinkingLabel(thinkingElement, 'Searching your documents…', true);
+                const ragResult = await ragPipeline.processQuery(content, {
+                    maxContextTokens: 1500,
+                    topK: 5,
+                    threshold: this.ragThreshold
+                });
+                if (ragResult.context && ragResult.sources.length > 0) {
+                    context = ragResult.context;
+                    sources = ragResult.sources;
+                }
+            }
+
+            if (useWikipedia) {
+                this.setThinkingLabel(thinkingElement, 'Searching Wikipedia…', true);
+                try {
+                    const wiki = await searchWikipedia(content);
+                    context += (context ? '\n' : '') + wiki.context;
+                    sources = [...sources, ...wiki.sources];
+                    if (!wiki.sources.length) showNote('No Wikipedia articles found');
+                } catch (error) {
+                    logger.warn('[ChatUI] Wikipedia search failed:', error);
+                    showNote('Could not reach Wikipedia. Answering without it.');
+                }
+            }
+
+            // History already holds this user message (saved above).
+            const history = await this.getConversationHistory();
+            const last = history[history.length - 1];
+            if (last?.role !== 'user' || last.content !== content) history.push({ role: 'user', content });
+            const messages = context
+                ? [ragPipeline.buildPromptWithContext(content, context)[0], ...history.slice(1)]
+                : history;
 
             // Generate response with streaming
             await chatEngine.generateStream({
                 messages,
                 params: {
-                    maxNewTokens: this.elements.maxTokensSlider?.value || 2048,
+                    maxNewTokens: this.elements.maxTokensSlider?.value || 4096,
                     temperature: parseFloat(this.elements.temperatureSlider?.value || 0.7),
                     topP: parseFloat(this.elements.topPSlider?.value || 0.9)
                 },
                 onToken: (token, stats) => {
+                    if (!responseText) {
+                        thinkStart = performance.now();
+                        this.setThinkingLabel(thinkingElement, 'Thinking…', true);
+                    }
                     responseText += token;
                     const { thinking, answer, done } = splitThinking(responseText);
                     // Follow the end only while the reader is already at the bottom.
@@ -274,7 +273,7 @@ class ChatUI {
                     if (atEnd) thinkingBody.scrollTop = thinkingBody.scrollHeight;
                     if (!done) thinkingElement.querySelector('.thinking-peek').textContent = thinking.slice(-160).replace(/\s+/g, ' ');
                     if (done && thoughtSeconds === null) {
-                        thoughtSeconds = ((performance.now() - startTime) / 1000).toFixed(1);
+                        thoughtSeconds = ((performance.now() - thinkStart) / 1000).toFixed(1);
                         this.setThinkingLabel(thinkingElement, `Thought for ${thoughtSeconds}s`, false);
                     }
                     answerElement.innerHTML = this.renderMarkdown(answer);
@@ -293,7 +292,7 @@ class ChatUI {
                     if (!thinking) thinkingElement.remove();
                     else if (!answer) {
                         this.setThinkingLabel(thinkingElement, 'Stopped while thinking', false);
-                        answerElement.innerHTML = '<p class="thinking-cutoff">The reply ran out of tokens while thinking. Raise Max Tokens in Settings and ask again.</p>';
+                        answerElement.innerHTML = '<p class="thinking-cutoff">The reply ran out of tokens while thinking. Open Settings (gear, top right), raise Max Tokens under Generation parameters, and ask again.</p>';
                     }
 
                     // Add TTS button for the complete message (the answer only, not the thinking)
@@ -395,7 +394,10 @@ class ChatUI {
             const item = document.createElement('div');
             item.className = 'source-item';
             const relevance = source.relevance ? ` (${(source.relevance * 100).toFixed(0)}% relevant)` : '';
-            item.textContent = `${index + 1}. ${source.name}${relevance}`;
+            item.textContent = `${index + 1}. `;
+            const name = source.url ? Object.assign(document.createElement('a'), { href: source.url, target: '_blank', rel: 'noopener' }) : document.createElement('span');
+            name.textContent = source.name;
+            item.append(name, relevance);
             list.appendChild(item);
         });
 
@@ -762,8 +764,8 @@ export async function initializeChatUI(elements) {
     return chatUI;  // Return the chatUI instance, not the initialization result
 }
 
-export async function sendChatMessage(content) {
-    return chatUI.sendMessage(content);
+export async function sendChatMessage(content, options) {
+    return chatUI.sendMessage(content, options);
 }
 
 export async function stopChatGeneration() {
