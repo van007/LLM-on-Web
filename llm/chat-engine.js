@@ -93,11 +93,6 @@ class ChatEngine {
                         return;
                     }
 
-                    if (generatedText.length > (params.maxLength || 16384)) {
-                        stopper.interrupt();
-                        return;
-                    }
-
                     if (onToken) {
                         onToken(text, {
                             totalTokens: tokenCount,
