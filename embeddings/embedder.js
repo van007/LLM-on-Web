@@ -46,26 +46,6 @@ class Embedder {
         return result;
     }
 
-    async embedBatch(texts, options = {}) {
-        if (!Array.isArray(texts)) {
-            throw new Error('embedBatch expects an array of texts');
-        }
-
-        const embeddings = [];
-
-        // Process in smaller batches to avoid memory issues
-        const batchSize = options.batchSize || 10;
-        for (let i = 0; i < texts.length; i += batchSize) {
-            const batch = texts.slice(i, i + batchSize);
-            const batchEmbeddings = await Promise.all(
-                batch.map(text => this.embed(text, options))
-            );
-            embeddings.push(...batchEmbeddings);
-        }
-
-        return embeddings;
-    }
-
     cosineSimilarity(vec1, vec2) {
         if (vec1.length !== vec2.length) {
             throw new Error('Vectors must have the same dimensions');
@@ -212,14 +192,6 @@ export { embedder, Embedder };
 
 export async function initializeEmbedder(modelId, options) {
     return embedder.initialize(modelId, options);
-}
-
-export async function embedText(text, options) {
-    return embedder.embed(text, options);
-}
-
-export async function embedTexts(texts, options) {
-    return embedder.embedBatch(texts, options);
 }
 
 export function cosineSimilarity(vec1, vec2) {

@@ -1,235 +1,281 @@
 <div align="center">
-  <img src="../assets/icons/icon.svg" alt="LLM on Web Logo" width="96" height="96">
-  <h1>LLM on Web — User Guide</h1>
-  <p><em>A complete walkthrough of running a private AI assistant entirely in your browser.</em></p>
+  <img src="../assets/icons/icon.svg" alt="LLM on Web logo: a green speech bubble with a little sprout" width="96" height="96">
+  <h1>LLM on Web: User Guide</h1>
+  <p><em>Everything you can do with your own private AI helper, one step at a time.</em></p>
 </div>
 
 ---
 
-## Table of Contents
+## Contents
 
 1. [What is LLM on Web?](#1-what-is-llm-on-web)
-2. [First Launch](#2-first-launch)
-3. [Chatting with the Assistant](#3-chatting-with-the-assistant)
-4. [Text-to-Speech & Downloads](#4-text-to-speech--downloads)
-5. [Using RAG (Document Q&A)](#5-using-rag-document-qa)
-6. [Settings Reference](#6-settings-reference)
-7. [System Status](#7-system-status)
-8. [Help Menu & Guided Tour](#8-help-menu--guided-tour)
-9. [Light & Dark Themes](#9-light--dark-themes)
-10. [Installing as an App (PWA)](#10-installing-as-an-app-pwa)
-11. [Troubleshooting](#11-troubleshooting)
+2. [The first time you open it](#2-the-first-time-you-open-it)
+3. [Chatting](#3-chatting)
+4. [Thinking](#4-thinking)
+5. [Wikipedia facts](#5-wikipedia-facts)
+6. [Asking about your own files](#6-asking-about-your-own-files)
+7. [Making pictures](#7-making-pictures)
+8. [Reading answers out loud](#8-reading-answers-out-loud)
+9. [Your old chats](#9-your-old-chats)
+10. [Settings](#10-settings)
+11. [The status pill](#11-the-status-pill)
+12. [Help and the guided tour](#12-help-and-the-guided-tour)
+13. [Light and dark mode](#13-light-and-dark-mode)
+14. [Install it as an app](#14-install-it-as-an-app)
+15. [Something is wrong](#15-something-is-wrong)
 
 ---
 
 ## 1. What is LLM on Web?
 
-LLM on Web is a Progressive Web App that runs AI language models **100% in your browser** — no server, no account, no data ever leaving your device. It can:
+LLM on Web is an AI helper that runs **inside your web browser**.
 
-- **Chat** with a local language model (Qwen2.5-0.5B-Instruct)
-- **Answer questions about your documents** using RAG (Retrieval Augmented Generation)
-- **Read responses aloud** with high-quality text-to-speech (Kokoro-82M)
-- **Make pictures** from a short description (SD-Turbo, 512×512; needs WebGPU). Turn on the **Image** button next to **W**, type what you want, and send. The image model (2.5 GB) downloads on your first picture.
+Most AI apps send your words to a computer far away. This one does not. The AI runs on **your** computer.
 
-All processing happens on your machine using **WebGPU** (with an automatic **WASM** fallback). Once the models are cached, the app works **offline**.
+That means:
+- 🔒 **It is private.** Nobody else sees what you type.
+- ✈️ **It works offline.** After the first download, you do not need the internet.
+- 💸 **It is free.** No account. No sign-up.
 
----
-
-## 2. First Launch
-
-When you open the app, it downloads and caches the AI models. This happens once and may take a few minutes on the first run (roughly 200–500 MB for the language/embedding models, plus ~330 MB for text-to-speech).
-
-When the status pill in the top-right reads **Ready** and you see *“Models loaded! Start chatting below.”*, you're good to go.
-
-![Home screen](images/home.png)
-
-The landing screen highlights the three core capabilities — **Chat**, **RAG**, and **Speech** — and shows the message box at the bottom.
-
-> **Tip:** The first load needs an internet connection to fetch the models from Hugging Face. After that, everything runs locally and offline.
+It can:
+- 💬 **Chat** with you
+- 📚 **Look up facts** on Wikipedia
+- 📄 **Answer questions about your files**
+- 🎨 **Make pictures**
+- 🔊 **Read answers out loud**
 
 ---
 
-## 3. Chatting with the Assistant
+## 2. The first time you open it
 
-1. Click the message box at the bottom of the screen.
+The app needs to download its AI "brains" first. This happens **only once**.
+
+A setup window asks which brains you want:
+
+| Brain | What it does | Size | Do I need it? |
+|---|---|---|---|
+| Language model | Talks to you | 668 MB | Yes |
+| Search model | Finds the right parts of your files | 55 MB | Yes |
+| Voice model | Reads answers out loud | 326 MB | You choose |
+| Image model | Makes pictures | 2.5 GB | You choose |
+
+Tick the ones you want, then press **Download**.
+
+> 💡 **Tip:** That is a big download. Use Wi-Fi, not phone data.
+
+> 💡 **Tip:** The Image model only shows up if your browser has **WebGPU**. (WebGPU = a way for the browser to use your graphics card.)
+
+When the pill in the top-right corner says **Ready**, you can start.
+
+![The start screen: a sprout on green hills, quick idea buttons, and a message box](../assets/screenshots/home.jpg)
+
+---
+
+## 3. Chatting
+
+1. Click the message box at the bottom.
 2. Type your question.
-3. Press **Enter** to send (use **Shift+Enter** for a new line), or click **Send**.
+3. Press **Enter** to send. (Press **Shift + Enter** for a new line.)
 
-Responses **stream in token by token**. While the model is generating, the **Send** button becomes a **Stop** button so you can cut a response short at any time. A live **token counter** and **timer** appear below the input.
+The answer appears word by word.
 
-![A chat exchange](images/chat.png)
-
-Each turn is labelled **YOU** and **ASSISTANT** so the conversation is easy to follow. Your chat history is saved locally in the browser, so it's still there when you come back.
-
----
-
-## 4. Text-to-Speech & Downloads
-
-Every assistant message has a small toolbar beneath it:
-
-![Text-to-speech and download controls](images/tts.png)
-
-| Control | What it does |
-| --- | --- |
-| ▶ **Play** | Generates speech and plays the message aloud. Click again to **pause/resume**. |
-| 📄 **Download message** | Saves the message text as a Markdown (`.md`) file. |
-| **Progress bar / timer** | Shows playback position once audio is generated. |
-
-**How speech generation works**
-
-- Short messages are generated in one pass.
-- Longer messages (roughly 400+ characters) use **streaming** — audio starts playing almost immediately while the rest is still being produced. A *(streaming…)* indicator shows during generation.
-- Markdown formatting is automatically stripped before speaking, so you hear clean text.
-- After audio is generated, an **audio download** icon lets you save it as a `.wav` file.
-
-The small badge under a message (e.g. *“Answered without document context”*) tells you whether RAG was used for that answer — see the next section.
+- To stop an answer early, press the **■ Stop** button.
+- The **Tokens** counter shows how long the chat is. (A token is about ¾ of a word.)
+- Not sure what to ask? Tap one of the **quick ideas** above the message box.
 
 ---
 
-## 5. Using RAG (Document Q&A)
+## 4. Thinking
 
-RAG lets the assistant answer questions using **your own documents** instead of relying only on what the model already knows. The app embeds your files, stores them locally, and retrieves the most relevant passages to ground each answer.
+When **Thinking** is on, the AI thinks out loud before it answers. This often gives better answers, but it takes longer.
 
-Open **Settings** (gear icon, top-right) and scroll to the **RAG Settings** section:
-
-![RAG settings and document upload](images/rag.png)
-
-**Step by step**
-
-1. **Enable RAG** — toggle it on (it's on by default).
-2. **Add documents** — drag files onto the *“Drop files here or click to browse”* zone, or click it to pick files.
-3. **Ask a question** — the assistant searches your documents and uses the matching passages as context.
-
-**Supported files**
-
-- The file picker accepts **`.txt`**, **`.md`**, and **`.pdf`**.
-- Dragging in other plain-text and code formats also works — the processor handles `.json`, `.html`, `.css`, and code files such as `.js` as well.
-
-**Similarity Threshold**
-
-The slider controls how closely a passage must match your question to be included:
-
-- **Lower (≈0.1–0.3):** more passages included — broader, more forgiving recall.
-- **Higher (≈0.4–0.6):** only very relevant passages — tighter, more precise context.
-
-**Managing documents**
-
-Further down the RAG section you'll find document counts (Documents / Chunks), a **Document Management** list, a **Refresh** button, and **Clear All** to remove every stored document at once.
-
-**Good questions to try after uploading**
-
-- *“What does this document say about X?”*
-- *“Summarise the main points.”*
-- *“Explain the code in this file.”*
-
-> When RAG finds relevant context, the answer is grounded in your files. When it doesn't (or RAG is off), you'll see the *“Answered without document context”* badge.
+- While it thinks, you see a small **Thinking…** box. Click it to read the AI's thoughts.
+- When it is done, the box says how long it thought, for example **Thought for 4.5s**.
+- To turn Thinking off or on, open **Settings** and use the **Thinking: Off / On** switch.
 
 ---
 
-## 6. Settings Reference
+## 5. Wikipedia facts
 
-Click the **gear icon** in the top-right to open the Settings panel.
+Small AI models sometimes get facts wrong. Wikipedia helps.
 
-![Settings panel](images/settings.png)
+1. Press the **W** button next to the message box. It lights up.
+2. Ask your question and send it.
+3. The AI looks up your question on Wikipedia first. Then it answers using what it found.
 
-### Model Configuration
+![The AI answers 'What caused the Great Emu War?' after a Wikipedia search](../assets/screenshots/wikipedia.jpg)
 
-| Setting | Description |
-| --- | --- |
-| **Backend** | `Auto-detect` (recommended), `WebGPU`, or `WASM`. WebGPU uses your GPU for speed; WASM works everywhere as a fallback. |
-| **Language Model** | The model that generates responses — Qwen2.5-0.5B-Instruct. |
-| **TTS Model** | The text-to-speech model — Kokoro-82M. |
-| **Image Model** | The image model — SD-Turbo (512×512). Shown only when your browser has WebGPU. |
-| **Embedding Model** | Creates vector representations of your documents for RAG search — all-MiniLM-L6-v2 (384 dimensions). |
+> 🔒 **Privacy note:** When **W** is on, your question goes to wikipedia.org. That is the only time the app sends your words off your computer.
 
-### Generation Parameters
-
-| Setting | Range | Effect |
-| --- | --- | --- |
-| **Temperature** | 0.0–2.0 | Lower = focused and deterministic; higher = more creative and varied. |
-| **Top-p** | 0.0–1.0 | Nucleus sampling. Lower values keep output focused; higher values allow more variety. |
-| **Max Tokens** | 50–2048 | Maximum response length. One token ≈ 0.75 words. Higher = longer answers but slower. |
-
-### Image Generation
-
-| Setting | Range | Effect |
-| --- | --- | --- |
-| **Steps** | 1–4 | How many times the picture is refined. 1 is fastest; 3–4 add contrast. Default 2. |
-
-Each setting has a small **ⓘ** info icon — hover or focus it for an inline explanation.
-
-### Actions
-
-Near the bottom of the panel you'll find quick actions like **Clear Chat** and **Export Chat**.
+> ⚠️ Small AI models can still make mistakes. Check important facts yourself.
 
 ---
 
-## 7. System Status
+## 6. Asking about your own files
 
-Click the **status pill** (the “Ready” chip in the top-right) to expand a details popover:
+You can give the AI your own files. Then you can ask questions about them.
 
-![System status popover](images/status.png)
+1. Open **Settings** (the ⚙️ gear, top-right).
+2. Scroll down to **Documents**.
+3. Drop a file on the box, or click the box to choose a file.
+4. Close Settings and ask a question about your file.
 
-It shows the active **Models**, current **Generation Parameters** (Temperature, Top-p, Max Tokens), and the **RAG System** state (enabled/disabled and document count) — handy for confirming what's loaded at a glance.
+![The Documents part of Settings with one uploaded file](images/documents.jpg)
 
----
+The AI searches your files **by itself** before every answer. If part of a file matches your question, the AI uses it, and you see where the answer came from.
 
-## 8. Help Menu & Guided Tour
+![An answer that uses the uploaded document, with play and download buttons](images/document-answer.jpg)
 
-First-time visitors get an **onboarding tour** with interactive coachmarks that point out each part of the interface. You can revisit it any time from the **Help menu** (the **?** icon, top-right):
+**Files you can add:** `.txt`, `.md` and `.pdf`.
 
-![Help menu](images/help.png)
+**Similarity Threshold:** this slider decides how close a match must be.
+- **Lower** = the AI uses more parts of your files.
+- **Higher** = the AI uses only parts that match very well.
 
-- **Replay tour** — restart the full first-run walkthrough.
-- **Tour the settings** — a focused deep-dive into the Settings panel.
+**Managing files:** under **Document management** you see every file you added. Press the 🗑️ bin to remove one.
 
----
-
-## 9. Light & Dark Themes
-
-Use the **sun/moon icon** in the top-right to switch between light and dark themes. Your choice is remembered, and the app respects your operating system's preference by default.
-
-![Dark theme](images/dark.png)
+> 💡 **Try it:** the project has a test file called `sample-document.txt`. Add it, then ask *"What are the key features of LLM on Web?"*
 
 ---
 
-## 10. Installing as an App (PWA)
+## 7. Making pictures
 
-LLM on Web can be installed like a native app:
+1. Press the **Image** button (🖼️) next to the **W** button. It lights up.
+2. Describe the picture you want, like *"a lighthouse on a cliff at sunset, oil painting"*.
+3. Send it.
 
-1. Open it in Chrome, Edge, or Safari.
-2. Click the **install** icon in the address bar, or
-3. Use the browser menu → **“Install LLM on Web.”**
+You get a 512 × 512 picture. Press the ⬇️ download button under it to save it.
 
-Once installed, it launches in its own window and works offline (after the models have been cached).
+![The AI made an oil painting of a lighthouse on a cliff at sunset](../assets/screenshots/image.jpg)
+
+- The first picture downloads the Image model (2.5 GB), if you did not get it at setup.
+- Pictures need **WebGPU**. Without it, the Image button is hidden.
+- Want better pictures? In Settings, set **Steps** higher (1 to 4). Higher is slower but sharper.
 
 ---
 
-## 11. Troubleshooting
+## 8. Reading answers out loud
 
-**Models won't load**
-- Make sure you have an internet connection for the initial download.
-- Confirm your browser supports WebGPU or WASM (Chrome/Edge 90+, Safari 16.4+, Firefox 110+).
-- Clear the browser cache and reload.
-- Check the browser console for specific errors.
+Under each answer there is a small row of buttons:
 
-**Slow responses**
-- WebGPU is 2–5× faster than WASM — make sure the **Backend** isn't forced to WASM.
-- Close other heavy tabs to free up memory.
-- Lower **Max Tokens** for quicker replies.
+| Button | What it does |
+|---|---|
+| ▶️ **Play** | Reads the answer out loud. Press again to pause. |
+| 📄 **Download text** | Saves the answer as a text file (`.md`). |
+| 🔊 **Download audio** | After it reads the answer, saves the voice as a sound file (`.wav`). |
 
-**PDF text didn't extract well**
-- Complex or scanned PDFs may extract poorly. Try copying the text manually and uploading it as a `.txt` file.
+For long answers, the voice starts right away while the rest is still being made.
 
-**Image does not appear**
-- Image needs WebGPU. Without it, the Image button is hidden.
-- The first picture downloads the image model (2.5 GB). Keep the tab open until it finishes.
+---
 
-**Audio won't play**
-- The TTS model downloads separately on first use — give it a moment, then try **Play** again.
+## 9. Your old chats
+
+The app saves your chats on your computer.
+
+1. Press the **☰ panel** button in the top-left corner.
+2. The **Chats** list opens. It shows each chat with its date.
+3. Click a chat to open it again. Press **+ New chat** to start fresh.
+4. To delete a chat, hover over it and press the bin.
+
+![Dark mode with the Chats list open on the left](../assets/screenshots/dark.jpg)
+
+---
+
+## 10. Settings
+
+Press the ⚙️ **gear** in the top-right corner. Every setting has a small **i**. Hover over it to read what it does.
+
+![The Settings panel](../assets/screenshots/settings.jpg)
+
+### Models
+
+| Setting | What it means |
+|---|---|
+| **Backend** | **Auto-detect** is best. **WebGPU** uses your graphics card (fast). **WASM** works everywhere (slower). |
+| **Language Model** | The brain that talks: Qwen3.5-0.8B. |
+| **Speech, image and search models** | Click to see the voice, picture and search brains. |
+
+### How the AI answers
+
+| Setting | Range | What it does |
+|---|---|---|
+| **Temperature** | 0 to 2 | Low = careful and the same each time. High = creative and surprising. Or tap **Precise**, **Balanced** or **Creative**. |
+| **Thinking** | Off / On | Lets the AI think before it answers. See [Thinking](#4-thinking). |
+| **Top-p** | 0 to 1 | Another "how creative" knob. Most people can leave it alone. |
+| **Max Tokens** | 64 to 16,384 | The longest answer allowed. Lower = shorter and faster. |
+
+### Pictures
+
+| Setting | Range | What it does |
+|---|---|---|
+| **Steps** | 1 to 4 | How many times the picture is improved. 1 is fastest. Default is 2. |
+
+### Buttons at the bottom
+
+| Button | What it does |
+|---|---|
+| **Clear Chat** | Empties the chat on screen. |
+| **Export Chat** | Saves the whole chat as a file. |
+| **Warm Up Model** | Gets the AI ready, so the first answer is faster. |
+| **Clear Model Cache** | Deletes the downloaded brains. You must download them again after this. |
+
+---
+
+## 11. The status pill
+
+The pill in the top-right corner tells you what the app is doing: **Loading**, **Ready** or **Generating…**
+
+Click it to see more: which brains are loaded, your settings, and how many files you added.
+
+![The status details: models, settings and documents](images/status.jpg)
+
+---
+
+## 12. Help and the guided tour
+
+The first time you open the app, a short **tour** shows you where everything is.
+
+To see it again, press the **?** button in the top-right corner:
+- **Replay tour**: the whole tour again.
+- **Tour the settings**: a short tour of just the Settings panel.
+
+![The help menu with Replay tour and Tour the settings](images/help.jpg)
+
+---
+
+## 13. Light and dark mode
+
+Press the 🌙 / ☀️ button in the top-right corner to switch. The app remembers your choice.
+
+---
+
+## 14. Install it as an app
+
+You can add LLM on Web to your computer or phone like a normal app.
+
+1. Open it in **Chrome** or **Edge**. (Safari works too.)
+2. Click the **install** icon in the address bar. Or open the browser menu and choose **Install LLM on Web**.
+
+It then opens in its own window. After the first download, it works offline.
+
+---
+
+## 15. Something is wrong
+
+| Problem | Try this |
+|---|---|
+| It will not load | You need the internet for the first download. Check it, then reload the page. |
+| It is very slow | Close other tabs. Use Chrome or Edge. In Settings, make sure **Backend** is not set to **WASM**. Lower **Max Tokens**. |
+| Answers take long to start | **Thinking** is on. Turn it off in Settings for quicker answers. |
+| "The reply ran out of tokens while thinking" | The AI thought so long that it had no room left to answer. Turn **Thinking** off, or raise **Max Tokens** in Settings, then ask again. |
+| A fact is wrong | Turn on **W** (Wikipedia) and ask again. |
+| My PDF does not work | Some PDFs are only pictures of text. Copy the text into a `.txt` file and add that. |
+| There is no Image button | Your browser has no WebGPU. Try Chrome on a newer computer. |
+| My picture does not appear | The first picture downloads 2.5 GB. Keep the tab open until it is done. |
+| No sound | The Voice model downloads on first use. Wait a moment, then press Play again. |
 
 ---
 
 <div align="center">
-  <sub>LLM on Web runs entirely on your device. No analytics, no tracking, no server calls — except the one-time model download.</sub>
+  <sub>LLM on Web runs on your device. No tracking. It only goes online to download the AI brains, and to ask Wikipedia when you turn on <b>W</b>.</sub>
 </div>

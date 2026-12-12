@@ -291,10 +291,6 @@ export async function retrieveContext(query, options) {
     return ragPipeline.retrieveContext(query, options);
 }
 
-export async function processRAGQuery(query, options) {
-    return ragPipeline.processQuery(query, options);
-}
-
 export function formatSources(sources) {
     return ragPipeline.formatSources(sources);
 }

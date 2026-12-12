@@ -478,6 +478,14 @@ class ChatUI {
             return `<pre><code>${languageLabel}${code.trim()}</code></pre>`;
         });
 
+        // Bullet lists (* - +), before italics eat the "* " markers; skip code blocks
+        // ponytail: nested items are flattened into one list; add nesting if answers need it
+        html = html.replace(/(<pre>[\s\S]*?<\/pre>)|(?:^[ \t]*[*+-][ \t]+.*(?:\n|$))+/gm, (m, pre) => {
+            if (pre) return pre;
+            const items = m.trim().split('\n').map(line => `<li>${line.replace(/^[ \t]*[*+-][ \t]+/, '')}</li>`);
+            return `<ul>${items.join('')}</ul>`;
+        });
+
         // Inline code
         html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
 
@@ -839,12 +847,4 @@ export async function sendChatMessage(content, options) {
 
 export async function stopChatGeneration() {
     return chatUI.stopGeneration();
-}
-
-export async function clearChatHistory() {
-    return chatUI.clearChat();
-}
-
-export async function exportChatHistory() {
-    return chatUI.exportChat();
 }

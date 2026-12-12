@@ -452,10 +452,6 @@ export async function addDocument(content, metadata) {
     return vectorStore.addDocument(content, metadata);
 }
 
-export async function searchDocuments(query, options) {
-    return vectorStore.search(query, options);
-}
-
 export async function getVectorStoreStats() {
     return vectorStore.getStats();
 }

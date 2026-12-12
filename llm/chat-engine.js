@@ -238,31 +238,6 @@ class ChatEngine {
     isActive() {
         return this.isGenerating;
     }
-
-    getMetrics() {
-        return { ...this.metrics };
-    }
-
-    setSystemPrompt(prompt) {
-        this.defaultSystemPrompt = prompt;
-    }
-
-    setStopSequences(sequences) {
-        this.stopSequences = sequences;
-    }
-
-    addStopSequence(sequence) {
-        if (!this.stopSequences.includes(sequence)) {
-            this.stopSequences.push(sequence);
-        }
-    }
-
-    removeStopSequence(sequence) {
-        const index = this.stopSequences.indexOf(sequence);
-        if (index > -1) {
-            this.stopSequences.splice(index, 1);
-        }
-    }
 }
 
 const chatEngine = new ChatEngine();
@@ -286,8 +261,4 @@ export function stopGeneration() {
 
 export function isGenerating() {
     return chatEngine.isActive();
-}
-
-export function getChatMetrics() {
-    return chatEngine.getMetrics();
 }

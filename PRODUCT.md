@@ -30,7 +30,7 @@ LLM on Web runs a language model, an embedding model and a text-to-speech model 
 
 ## Capabilities and Constraints
 
-- Models: Qwen2.5-0.5B-Instruct (LLM), Xenova/all-MiniLM-L6-v2 (384-dim embeddings), Kokoro-82M (TTS).
+- Models: Qwen3.5-0.8B (LLM), Granite Embedding Small R2 (384-dim embeddings), Kokoro-82M v1.0 (TTS), SD-Turbo (images, WebGPU only).
 - WebGPU with automatic WASM fallback. Streaming generation with stop.
 - RAG over TXT, MD, PDF (and HTML, JSON, code via the parser); vectors in IndexedDB.
 - TTS per assistant message with streaming for long replies; download a message as Markdown or its audio as WAV.

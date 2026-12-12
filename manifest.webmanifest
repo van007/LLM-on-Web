@@ -1,5 +1,5 @@
 {
-    "version": "0.5.6",
+    "version": "0.7.5",
     "name": "LLM on Web - Local AI Assistant",
     "short_name": "LLM on Web",
     "description": "A private AI assistant that runs entirely in your browser using local language models",
@@ -8,7 +8,10 @@
     "theme_color": "#D6E6E2",
     "background_color": "#E9F1EC",
     "orientation": "portrait-primary",
-    "categories": ["productivity", "utilities"],
+    "categories": [
+        "productivity",
+        "utilities"
+    ],
     "icons": [
         {
             "src": "/assets/icons/icon-72.png",
@@ -67,56 +70,33 @@
     ],
     "screenshots": [
         {
-            "src": "/assets/screenshots/chat-interface.png",
-            "sizes": "1280x720",
-            "type": "image/png",
-            "label": "Chat Interface"
+            "src": "/assets/screenshots/home.jpg",
+            "sizes": "1568x741",
+            "type": "image/jpeg",
+            "form_factor": "wide",
+            "label": "Start screen"
         },
         {
-            "src": "/assets/screenshots/chat-dark.png",
-            "sizes": "1280x720",
-            "type": "image/png",
-            "label": "Chat Interface (dark)"
+            "src": "/assets/screenshots/wikipedia.jpg",
+            "sizes": "1564x784",
+            "type": "image/jpeg",
+            "form_factor": "wide",
+            "label": "Answer with Wikipedia facts"
+        },
+        {
+            "src": "/assets/screenshots/image.jpg",
+            "sizes": "1568x741",
+            "type": "image/jpeg",
+            "form_factor": "wide",
+            "label": "A picture made on your device"
+        },
+        {
+            "src": "/assets/screenshots/dark.jpg",
+            "sizes": "1568x741",
+            "type": "image/jpeg",
+            "form_factor": "wide",
+            "label": "Dark mode with saved chats"
         }
     ],
-    "share_target": {
-        "action": "/",
-        "method": "POST",
-        "enctype": "multipart/form-data",
-        "params": {
-            "files": [
-                {
-                    "name": "file",
-                    "accept": ["text/*", "application/pdf"]
-                }
-            ]
-        }
-    },
-    "prefer_related_applications": false,
-    "shortcuts": [
-        {
-            "name": "New Chat",
-            "short_name": "Chat",
-            "description": "Start a new conversation",
-            "url": "/?action=new-chat",
-            "icons": [
-                {
-                    "src": "/assets/icons/icon-96.png",
-                    "sizes": "96x96"
-                }
-            ]
-        },
-        {
-            "name": "Settings",
-            "short_name": "Settings",
-            "description": "Configure app settings",
-            "url": "/?action=settings",
-            "icons": [
-                {
-                    "src": "/assets/icons/icon-96.png",
-                    "sizes": "96x96"
-                }
-            ]
-        }
-    ]
+    "prefer_related_applications": false
 }

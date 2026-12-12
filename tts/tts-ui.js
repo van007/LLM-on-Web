@@ -536,7 +536,3 @@ export function addTTSButton(messageElement, messageContent, messageId) {
 export function stopAllTTS() {
     ttsUI.stopAll();
 }
-
-export function destroyTTS() {
-    ttsUI.destroy();
-}
