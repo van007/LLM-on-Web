@@ -1,5 +1,6 @@
 import { SimpleStore } from '../utils/idb.js';
 import { chatEngine } from '../llm/chat-engine.js';
+import { modelLoader } from '../llm/loader.js';
 import { ragPipeline } from '../rag/rag.js';
 import { vectorStore } from '../embeddings/store.js';
 import { addTTSButton, stopAllTTS } from '../tts/tts-ui.js';
@@ -15,6 +16,7 @@ class ChatUI {
         this.ragEnabled = false;
         this.ragThreshold = 0.2;
         this.currentSources = [];
+        this.chatTokens = 0;
     }
 
     async initialize(elements) {
@@ -35,6 +37,9 @@ class ChatUI {
 
         // Bind input events
         this.bindInputEvents();
+
+        // Every save, delete or clear changes the chat's token total
+        document.addEventListener('chats-changed', () => this.refreshTokenCount());
 
         // Restore RAG state
         this.ragEnabled = this.elements.ragToggle?.checked || false;
@@ -88,6 +93,7 @@ class ChatUI {
         this.currentSessionId = sessionId;
         this.showWelcome();
         await this.restoreSession(sessionId);
+        await this.refreshTokenCount();
         return true;
     }
 
@@ -251,9 +257,7 @@ class ChatUI {
                     this.scrollToBottom();
 
                     // Update stats
-                    if (this.elements.tokenCounter) {
-                        this.elements.tokenCounter.textContent = `Tokens: ${stats.totalTokens}`;
-                    }
+                    this.showTokens(this.chatTokens + stats.totalTokens);
                     if (this.elements.timeCounter && this.elements.timeCounter.style.display !== 'none') {
                         const elapsed = ((performance.now() - startTime) / 1000).toFixed(1);
                         this.elements.timeCounter.textContent = `Time: ${elapsed}s`;
@@ -420,6 +424,25 @@ class ChatUI {
         if (this.elements.timeCounter) {
             this.elements.timeCounter.style.display = isGenerating ? 'inline-flex' : 'none';
         }
+    }
+
+    // Real tokenizer when the model is loaded, else a rough 4-chars-per-token guess
+    countTokens(text) {
+        const tokenizer = modelLoader.getTextGenerationPipeline()?.tokenizer;
+        return tokenizer ? tokenizer.encode(text).length : Math.ceil(text.length / 4);
+    }
+
+    showTokens(n) {
+        if (this.elements.tokenCounter) this.elements.tokenCounter.textContent = `Tokens: ${n}`;
+    }
+
+    // Token total of every saved message in the open chat (new chat = 0)
+    async refreshTokenCount() {
+        const sessionId = this.currentSessionId;
+        const messages = (await this.chatStore.getAll()).filter(m => m.sessionId === sessionId);
+        if (sessionId !== this.currentSessionId) return; // chat changed while reading
+        this.chatTokens = messages.reduce((n, m) => n + this.countTokens(m.content || ''), 0);
+        this.showTokens(this.chatTokens);
     }
 
     async getConversationHistory() {

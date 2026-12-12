@@ -1,4 +1,4 @@
-import { pipeline, env, TextStreamer } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.3';
+import { pipeline, env, TextStreamer } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
 import { loadLLM, loadEmbedder, onProgress } from './llm/loader.js';
 import { initializeChatUI, sendChatMessage, stopChatGeneration } from './ui/chat-ui.js';
 import {
@@ -365,6 +365,7 @@ class LLMWebApp {
                     this.state.chatUI.setRAGEnabled(this.state.ragEnabled);
                 }
                 this.state.chatUI.setRAGThreshold(this.state.ragThreshold);
+                this.state.chatUI.refreshTokenCount(); // swap the guess for the real tokenizer count
             }
 
             this.state.isReady = true;

@@ -542,26 +542,11 @@
          and toggles this — no existing element or id is changed). -->
     <div id="onboarding-root" class="ob-root" hidden></div>
 
-    <!-- PDF.js Library v2.6.347 (stable version with .js files) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.6.347/pdf.min.js"></script>
+    <!-- PDF.js (ES module build); utils/text.js reads window.pdfjsLib -->
     <script type="module">
-        import logger from './utils/logger.js';
-
-        // Configure PDF.js worker after library loads
-        if (typeof pdfjsLib !== 'undefined') {
-            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.6.347/pdf.worker.min.js';
-            logger.log('[PDF.js] Library v2.6.347 loaded successfully');
-        } else {
-            // Fallback: wait for load event
-            window.addEventListener('load', function() {
-                if (typeof pdfjsLib !== 'undefined') {
-                    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.6.347/pdf.worker.min.js';
-                    logger.log('[PDF.js] Library v2.6.347 configured on window load');
-                } else {
-                    logger.error('[PDF.js] Failed to load PDF.js library');
-                }
-            });
-        }
+        import * as pdfjsLib from 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/pdf.min.mjs';
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/pdf.worker.min.mjs';
+        window.pdfjsLib = pdfjsLib;
     </script>
 
     <script type="module" src="app.js"></script>

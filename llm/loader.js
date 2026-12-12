@@ -1,4 +1,4 @@
-import { pipeline, env, AutoTokenizer } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.3';
+import { pipeline, env, AutoTokenizer } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
 import logger from '../utils/logger.js';
 
 class ModelLoader {
