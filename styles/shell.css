@@ -1,0 +1,312 @@
+/* Shell: app frame, header, logo/title, status pill + details popover, header buttons state, main layout.
+   Tokens: styles/tokens.css. Direction: .impeccable/redesign/direction.md
+   Stacking: .app-header and .status-container must not create a stacking
+   context (no transform, z-index or animation on them), so the status popover
+   (z 200) and the injected help menu (.ob-help-menu, z 900) layer globally. */
+
+/* ---- App frame: content floats over the living backdrop ---- */
+.app-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+/* ---- Header: transparent band over the sky, no bar ---- */
+.app-header {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    height: var(--header-height);
+    padding: 0 calc(var(--space) * 3);
+    gap: var(--space);
+    background: transparent;
+}
+
+.app-icon {
+    flex-shrink: 0;
+    height: 40px;
+    width: auto;
+    margin-right: calc(var(--space) * 0.5);
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-1);
+}
+
+.app-title {
+    flex-shrink: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--ink);
+    margin-right: auto;
+}
+
+/* --accent-ink, not --accent: plain accent is 4.3:1 on the light sky. */
+.app-title-accent {
+    color: var(--accent-ink);
+}
+
+/* ---- Header icon buttons (base .icon-btn = soft white square) ---- */
+.app-header .icon-btn {
+    flex-shrink: 0;
+}
+
+.settings-btn[aria-expanded="true"],
+.settings-btn[aria-expanded="true"]:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.settings-btn[aria-expanded="true"]:hover {
+    background: var(--accent-hover);
+}
+
+/* Theme toggle: moon shown in light mode, sun shown in dark mode */
+.theme-toggle .icon-sun { display: none; }
+.theme-toggle .icon-moon { display: block; }
+[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+/* ---- Status pill with breathing orb ---- */
+.status-container {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    position: relative;
+    margin-right: calc(var(--space) * 0.5);
+}
+
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--space) * 1.25);
+    min-width: 0;
+    min-height: 40px;
+    padding: 0 16px 0 14px;
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-1);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    cursor: pointer;
+    user-select: none;
+    transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.status-pill:hover {
+    transform: var(--lift);
+    box-shadow: var(--shadow-2);
+}
+
+.status-pill:active {
+    transform: translateY(0);
+}
+
+.status-pill[aria-expanded="true"] {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    box-shadow: var(--shadow-2);
+}
+
+.status-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* The orb stays solid; its ::after halo breathes. Default (no data-status,
+   loading, generating, processing) = working: breathing. */
+.status-indicator {
+    position: relative;
+    flex-shrink: 0;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    color: var(--accent);
+    background: currentColor;
+}
+
+.status-indicator::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0;
+    animation: breathe var(--dur-breathe) var(--ease-in-out) infinite;
+}
+
+/* Model still arriving: warm dot, same slow breath. */
+.status-pill:not([data-status]) .status-indicator,
+.status-pill[data-status="loading"] .status-indicator {
+    color: var(--warning);
+}
+
+/* Ready: steady glow, no motion. */
+.status-pill[data-status="ready"] .status-indicator::after {
+    animation: none;
+    opacity: 0.22;
+    transform: scale(2);
+}
+
+/* Error: red, no pulse, no halo. */
+.status-pill[data-status="error"] .status-indicator {
+    color: var(--danger);
+}
+
+.status-pill[data-status="error"] .status-indicator::after {
+    animation: none;
+    opacity: 0;
+}
+
+/* ---- Status details popover: floating card, rises in ---- */
+.status-details {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    width: 340px;
+    max-width: calc(100vw - 32px);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-3);
+    z-index: 200;
+    transform-origin: top right;
+    animation: rise-in var(--dur-slow) var(--ease-out);
+}
+
+.status-details-content {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--space) * 2);
+    padding: 20px;
+}
+
+.status-section h4 {
+    display: inline-block;
+    padding: 3px 10px;
+    margin-bottom: var(--space);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    border-radius: var(--radius-pill);
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    letter-spacing: 0;
+    line-height: 1.5;
+}
+
+.status-info {
+    display: flex;
+    flex-direction: column;
+    padding: 4px 14px;
+    background: var(--surface-sunk);
+    border-radius: var(--radius-control);
+}
+
+.status-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: calc(var(--space) * 2);
+    padding: 7px 0;
+    font-size: var(--text-sm);
+    line-height: 1.4;
+}
+
+.status-label {
+    flex-shrink: 0;
+    color: var(--ink-secondary);
+}
+
+.status-value {
+    min-width: 0;
+    color: var(--ink);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+/* ---- Main layout ---- */
+.app-main {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.chat-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    max-width: var(--chat-max-width);
+    margin: 0 auto;
+    width: 100%;
+}
+
+/* Open sidebar floats on the right: slide the column left so Send/Stop stay reachable. */
+@media (min-width: 769px) {
+    body:has(#sidebar.open) .chat-container {
+        margin-right: calc(var(--sidebar-width) + var(--space) * 4);
+    }
+}
+
+/* ---- Mobile: one row, no wrap, no overflow ---- */
+@media (max-width: 768px) {
+    .app-header {
+        padding: 0 calc(var(--space) * 2);
+        gap: calc(var(--space) * 0.75);
+    }
+
+    .app-icon {
+        height: 34px;
+        margin-right: 0;
+    }
+
+    .app-title {
+        font-size: var(--text-lg);
+    }
+
+    /* Viewport-anchored so a narrow header never pushes it off-screen. */
+    .status-details {
+        position: fixed;
+        top: calc(var(--header-height) - 4px);
+        left: calc(var(--space) * 2);
+        right: calc(var(--space) * 2);
+        width: auto;
+        max-width: none;
+        max-height: calc(100dvh - var(--header-height) - 16px);
+        overflow-y: auto;
+    }
+}
+
+/* Phones: the logo already spells the name, so the h1 goes visually hidden
+   (still read by assistive tech) and the status pill keeps its text. */
+@media (max-width: 520px) {
+    .app-title {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+    }
+
+    .status-container {
+        margin-left: auto;
+    }
+
+    .status-pill {
+        padding: 0 14px 0 12px;
+    }
+}

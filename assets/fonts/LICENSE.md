@@ -5,7 +5,6 @@ and are freely embeddable / redistributable.
 
 | Family | Weights bundled | Source | License |
 |---|---|---|---|
-| Bricolage Grotesque | 700, 800 | https://github.com/ateliertriay/bricolage | OFL-1.1 |
 | Geist | 400, 500, 600 | https://github.com/vercel/geist-font | OFL-1.1 |
 | Geist Mono | 400, 500 | https://github.com/vercel/geist-font | OFL-1.1 |
 

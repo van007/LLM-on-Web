@@ -352,8 +352,8 @@ class OnboardingEngine {
                 msg = 'Model load failed — check your connection, then reload.';
             } else if (this._modelState === 'ready') {
                 msg = step.gateOn
-                    ? '✓ Model ready — type a message and press Enter.'
-                    : `✓ ${this._modelText || 'Models ready'}`;
+                    ? 'Model ready — type a message and press Enter.'
+                    : `${this._modelText || 'Models ready'}`;
             } else {
                 msg = step.gateOn
                     ? 'Waiting for the model to finish loading… you can keep touring.'
@@ -640,6 +640,7 @@ class OnboardingEngine {
             this.spotlight.hidden = true;
             this.beakEl.hidden = true;
             this.card.classList.add('ob-card--center');
+            this.card.classList.remove('ob-card--top');
             this.card.style.left = '';
             this.card.style.top = '';
             return;
@@ -660,6 +661,8 @@ class OnboardingEngine {
 
         if (isMobile) {
             // Card sits as a bottom sheet; clear inline geometry so CSS wins.
+            // Target in the lower half (the composer): dock the sheet on top.
+            this.card.classList.toggle('ob-card--top', rect.top > window.innerHeight / 2);
             this.card.style.left = '';
             this.card.style.top = '';
             this.beakEl.hidden = true;

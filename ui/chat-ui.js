@@ -134,7 +134,7 @@ class ChatUI {
                 const ragStatus = document.createElement('div');
                 ragStatus.className = 'rag-status';
                 ragStatus.style.cssText = 'padding: 8px; margin: 8px 0; background: #f0f4f8; border-radius: 4px; font-size: 0.9em; color: #666;';
-                ragStatus.textContent = '🔍 Searching knowledge base...';
+                ragStatus.textContent = 'Searching knowledge base...';
                 this.elements.chatTranscript.appendChild(ragStatus);
 
                 const ragResult = await ragPipeline.processQuery(content, {
@@ -147,7 +147,7 @@ class ChatUI {
                 if (ragResult.context && ragResult.sources.length > 0) {
                     sources = ragResult.sources;
                     messages = ragResult.messages;
-                    ragStatus.textContent = `✅ Found ${ragResult.sources.length} relevant document${ragResult.sources.length > 1 ? 's' : ''}`;
+                    ragStatus.textContent = `Found ${ragResult.sources.length} relevant document${ragResult.sources.length > 1 ? 's' : ''}`;
                     ragStatus.style.background = '#e8f4e8';
                     ragStatus.style.color = '#2d7a2d';
 
@@ -162,7 +162,7 @@ class ChatUI {
                     }
                 } else {
                     // No context found - show warning and proceed without RAG
-                    ragStatus.textContent = '⚠️ No relevant documents found. Answering without additional context.';
+                    ragStatus.textContent = 'No relevant documents found. Answering without additional context.';
                     ragStatus.style.background = '#fff3cd';
                     ragStatus.style.color = '#856404';
 
@@ -221,7 +221,7 @@ class ChatUI {
                         const noSourcesNote = document.createElement('div');
                         noSourcesNote.className = 'no-sources-note';
                         noSourcesNote.style.cssText = 'font-size: 0.85em; color: #888; margin-top: 8px; font-style: italic;';
-                        noSourcesNote.textContent = 'ℹ️ Answered without document context';
+                        noSourcesNote.textContent = 'Answered without document context';
                         messageElement.appendChild(noSourcesNote);
                     }
 
@@ -302,7 +302,7 @@ class ChatUI {
 
         const header = document.createElement('div');
         header.className = 'sources-header';
-        header.textContent = `📚 Sources (${sources.length})`;
+        header.textContent = `Sources (${sources.length})`;
         header.style.cursor = 'pointer';
 
         const list = document.createElement('div');
@@ -319,9 +319,6 @@ class ChatUI {
 
         header.addEventListener('click', () => {
             list.style.display = list.style.display === 'none' ? 'block' : 'none';
-            header.textContent = list.style.display === 'none'
-                ? `📚 Sources (${sources.length})`
-                : `📖 Sources (${sources.length})`;
         });
 
         sourcesPanel.appendChild(header);
@@ -420,7 +417,7 @@ class ChatUI {
             backdrop.style.cssText = `
                 position: fixed;
                 inset: 0;
-                background: rgba(0,0,0,0.5);
+                background: var(--scrim);
                 z-index: 9999;
                 opacity: 0;
                 transition: opacity 0.3s ease;
@@ -435,8 +432,8 @@ class ChatUI {
                 transform: translate(-50%, -50%) scale(0.9);
                 background: var(--surface);
                 padding: 0;
-                border-radius: var(--radius);
-                box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+                border-radius: var(--radius-card);
+                box-shadow: var(--shadow-3);
                 z-index: 10000;
                 min-width: 320px;
                 max-width: 500px;
@@ -448,7 +445,6 @@ class ChatUI {
             const header = document.createElement('div');
             header.style.cssText = `
                 padding: 20px;
-                border-bottom: 1px solid var(--border);
             `;
             const titleEl = document.createElement('h3');
             titleEl.textContent = title;
@@ -480,7 +476,6 @@ class ChatUI {
             const footer = document.createElement('div');
             footer.style.cssText = `
                 padding: 15px 20px;
-                border-top: 1px solid var(--border);
                 display: flex;
                 justify-content: flex-end;
                 gap: 10px;

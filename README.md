@@ -53,7 +53,7 @@
 - **System Status**: Click status indicator to view models, parameters, and document stats
 - **Onboarding Tour**: Guided, interactive walkthrough for first-time users with contextual coachmarks
 - **Help Menu**: Header help menu with a Settings deep-dive and quick access to the tour
-- **Self-Hosted Fonts**: Geist and Bricolage Grotesque typography bundled for offline use
+- **Self-Hosted Fonts**: Geist and Geist Mono typography bundled for offline use
 
 ## 🎯 Quick Start
 
@@ -173,7 +173,7 @@ Edit `app.js` to change:
 LLM-on-Web/
 ├── app.js                 # Main application controller
 ├── index.html            # UI structure
-├── styles.css           # Styling
+├── styles/              # CSS: tokens, base, then one file per area
 ├── manifest.webmanifest # PWA configuration
 ├── sw.js               # Service worker for offline
 ├── llm/               # Language model components
@@ -194,7 +194,7 @@ LLM-on-Web/
 ├── ui/              # User interface
 │   └── chat-ui.js   # Chat interface & sessions
 ├── assets/         # Static assets
-│   └── fonts/      # Self-hosted Geist & Bricolage Grotesque fonts
+│   └── fonts/      # Self-hosted Geist & Geist Mono fonts
 └── utils/          # Utilities
     ├── text.js     # File processing & chunking
     └── idb.js      # IndexedDB wrapper

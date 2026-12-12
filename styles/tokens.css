@@ -1,0 +1,169 @@
+/* ==========================================================================
+   Design tokens: organic refresh.
+   One accent hue (--accent); everything green derives from it.
+   Light is the default; dark applies via [data-theme="dark"] (set before
+   paint by index.html) or, as a fallback, the system preference.
+   Contract and rationale: .impeccable/redesign/direction.md
+   ========================================================================== */
+
+:root {
+    color-scheme: light;
+
+    /* ---- Ground: mist sky and meadow ---- */
+    --bg:            #E9F1EC;  /* mist backdrop base */
+    --sky-top:       #D6E6E2;  /* sky gradient, top of viewport */
+    --sky-bottom:    #EEF4F0;  /* mist near the horizon */
+    --mist:          #F6FAF7;  /* soft glow over the far hills */
+    --hill-1:        #CFE0D5;  /* farthest, palest */
+    --hill-2:        #AFCDB8;
+    --hill-3:        #8CB99A;
+    --hill-4:        #67A27B;  /* nearest, deepest */
+
+    /* ---- Surfaces and ink ---- */
+    --surface:       #FBFCFA;  /* floating cards and panels */
+    --surface-sunk:  #EEF2EF;  /* filled fields, wells, code */
+    --ink:           #15201B;  /* primary text, ink pill fill */
+    --ink-secondary: #56635C;  /* muted text: 6.1:1 on surface, 5.3:1 on bg */
+    --line:          #DCE4DF;  /* rare quiet dividers; never the primary edge */
+
+    /* ---- Accent: meadow green, the only hue ---- */
+    --accent:        #2D7553;  /* 5.2:1 on surface, 4.7:1 on bg, white text 5.5:1 */
+    --on-accent:     #FFFFFF;
+
+    /* ---- State ---- */
+    --success:       #2D7553;  /* = accent value; JS inline styles put white text on it */
+    --warning:       #B5701A;  /* dots and icons only, not body text */
+    --danger:        #C23B2C;  /* fill with white text (5.3:1); JS uses it as fill and title */
+    --on-danger:     #FFFFFF;
+    --danger-ink:    #A8322A;  /* danger as text on surfaces */
+
+    /* ---- Overlays ---- */
+    --scrim:         rgb(16 32 26 / 0.45);
+    --shadow-rgb:    24 48 38;
+    --shadow-k:      1;        /* shadow strength multiplier (dark raises it) */
+    --edge:          rgb(24 48 38 / 0.05); /* hairless 1px perimeter ring inside shadows */
+
+    /* ---- Typography ---- */
+    --font-display: 'Geist', ui-sans-serif, system-ui, sans-serif;
+    --font-body:    'Geist', ui-sans-serif, system-ui, sans-serif;
+    --font-mono:    'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace; /* numbers and code only */
+    --text-xs:      0.75rem;
+    --text-sm:      0.875rem;
+    --text-md:      1rem;
+    --text-lg:      1.125rem;
+    --text-xl:      1.375rem;
+    --text-display: clamp(2rem, 4.5vw, 3rem);
+    /* Weights shipped: 400, 500, 600. Never ask for 700+ (it would be faux bold). */
+
+    /* ---- Shape ---- */
+    --radius-panel:      24px;
+    --radius-card:       20px;
+    --radius-control-lg: 14px;
+    --radius-control:    12px;
+    --radius-xs:         6px;   /* inline code, tiny marks inside text */
+    --radius-pill:       999px;
+    --space:             8px;   /* base unit; use multiples */
+
+    /* ---- Motion: transform and opacity only ---- */
+    --ease-out:     cubic-bezier(0.16, 1, 0.3, 1);   /* exponential ease-out */
+    --ease-in-out:  cubic-bezier(0.65, 0, 0.35, 1);
+    --dur-fast:     140ms;  /* hover, press */
+    --dur:          220ms;  /* state changes, toggles */
+    --dur-slow:     420ms;  /* rise-in for messages and popovers */
+    --dur-breathe:  3.6s;   /* status orb */
+    --dur-flow:     1.8s;   /* progress sheen */
+    --transition:   var(--dur) var(--ease-out);
+    --lift:         translateY(-2px);                /* gentle hover lift */
+
+    /* ---- Layout ---- */
+    --sidebar-width:   340px;
+    --header-height:   72px;
+    --chat-max-width:  860px;
+    --backdrop-height: clamp(150px, 30vh, 320px);
+}
+
+/* Derived from --accent and the ground. Declared after the theme values so
+   each theme's --accent flows through. */
+:root {
+    --accent-hover:  color-mix(in oklab, var(--accent) 84%, var(--ink));
+    --accent-ink:    color-mix(in oklab, var(--accent) 80%, var(--ink));  /* accent as text on tints */
+    --accent-wash:   color-mix(in srgb, var(--accent) 10%, transparent);  /* halos, hover washes: never under text */
+    --accent-soft:   color-mix(in srgb, var(--accent) 12%, var(--surface)); /* opaque tint that may carry text */
+    --selection:     color-mix(in srgb, var(--accent) 26%, var(--surface));
+
+    --focus-ring:    2px solid var(--accent);
+    --focus-halo:    0 0 0 4px var(--accent-wash);
+
+    /* Layered shadow scale: always offset + soft blur, plus a 1px edge ring. */
+    --shadow-1: 0 0 0 1px var(--edge),
+                0 1px 2px rgb(var(--shadow-rgb) / calc(0.06 * var(--shadow-k))),
+                0 2px 8px -2px rgb(var(--shadow-rgb) / calc(0.08 * var(--shadow-k)));
+    --shadow-2: 0 0 0 1px var(--edge),
+                0 1px 2px rgb(var(--shadow-rgb) / calc(0.05 * var(--shadow-k))),
+                0 8px 20px -6px rgb(var(--shadow-rgb) / calc(0.12 * var(--shadow-k))),
+                0 20px 40px -16px rgb(var(--shadow-rgb) / calc(0.12 * var(--shadow-k)));
+    --shadow-3: 0 0 0 1px var(--edge),
+                0 2px 4px rgb(var(--shadow-rgb) / calc(0.06 * var(--shadow-k))),
+                0 16px 32px -8px rgb(var(--shadow-rgb) / calc(0.16 * var(--shadow-k))),
+                0 40px 72px -24px rgb(var(--shadow-rgb) / calc(0.20 * var(--shadow-k)));
+
+    /* Kept only because JS inline styles (app.js, ui/chat-ui.js dialogs)
+       reference them. Do not use in CSS. */
+    --border:         var(--line);
+    --radius:         var(--radius-control);
+    --text-primary:   var(--ink);
+    --text-secondary: var(--ink-secondary);
+}
+
+/* ---- Dark: deep night-teal ground, lifted slate surfaces ---- */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg:            #0C1A1B;
+        --sky-top:       #081314;
+        --sky-bottom:    #12282A;
+        --mist:          #183335;
+        --hill-1:        #173532;
+        --hill-2:        #1C4237;
+        --hill-3:        #21503D;
+        --hill-4:        #265C44;
+        --surface:       #1A2A2C;
+        --surface-sunk:  #142224;
+        --ink:           #E8F0EC;
+        --ink-secondary: #9DB0A8;
+        --line:          #2A3B3D;
+        --accent:        #7CC79B;
+        --on-accent:     #0E1A16;
+        --warning:       #E0A44A;
+        --danger-ink:    #FF8A7A;
+        --scrim:         rgb(0 0 0 / 0.6);
+        --shadow-rgb:    0 0 0;
+        --shadow-k:      3;
+        --edge:          rgb(255 255 255 / 0.06);
+    }
+}
+
+[data-theme="dark"] {
+    color-scheme: dark;
+    --bg:            #0C1A1B;
+    --sky-top:       #081314;
+    --sky-bottom:    #12282A;
+    --mist:          #183335;
+    --hill-1:        #173532;
+    --hill-2:        #1C4237;
+    --hill-3:        #21503D;
+    --hill-4:        #265C44;
+    --surface:       #1A2A2C;
+    --surface-sunk:  #142224;
+    --ink:           #E8F0EC;
+    --ink-secondary: #9DB0A8;
+    --line:          #2A3B3D;
+    --accent:        #7CC79B;
+    --on-accent:     #0E1A16;
+    --warning:       #E0A44A;
+    --danger-ink:    #FF8A7A;
+    --scrim:         rgb(0 0 0 / 0.6);
+    --shadow-rgb:    0 0 0;
+    --shadow-k:      3;
+    --edge:          rgb(255 255 255 / 0.06);
+}

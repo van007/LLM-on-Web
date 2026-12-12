@@ -1,0 +1,10 @@
+.git
+.gitignore
+.dockerignore
+.DS_Store
+Dockerfile
+docker-compose.yml
+*.md
+local/
+.impeccable
+.claude

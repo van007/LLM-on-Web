@@ -1,0 +1,88 @@
+# Classes JS creates or toggles (grep className, classList, class= in *.js). Every one must keep a CSS rule or stay harmless.
+active
+btn
+btn-danger
+btn-delete-doc
+btn-primary
+btn-secondary
+capability-chip
+capability-chips
+code-lang
+doc-chunks
+doc-date
+doc-size
+document-info
+document-item
+document-meta
+document-name
+download-audio-btn
+download-chat-btn
+drag-over
+error-message
+icon-btn
+loading-status
+message
+message-assistant
+message-content
+message-role
+message-user
+no-documents
+no-sources-note
+ob-actions
+ob-back
+ob-backdrop
+ob-beak
+ob-beak--down
+ob-beak--left
+ob-beak--right
+ob-beak--up
+ob-body
+ob-btn
+ob-card
+ob-card--center
+ob-counter
+ob-eyebrow
+ob-help
+ob-help-btn
+ob-help-item
+ob-help-menu
+ob-live
+ob-next
+ob-root
+ob-skip
+ob-spacer
+ob-spotlight
+ob-status
+ob-title
+open
+rag-status
+source-item
+sources-header
+sources-list
+sources-panel
+success-message
+tooltip-left
+tooltip-right
+tts-action-btn
+tts-button
+tts-button-row
+tts-controls
+tts-loading-spinner
+tts-progress-bar
+tts-progress-container
+tts-progress-fill
+tts-progress-text
+visually-hidden
+welcome-accent
+welcome-eyebrow
+welcome-lede
+welcome-message
+# --- Had NO CSS rule before the refresh (styled via JS inline styles, shared parent classes, or not at all):
+# download-chat-btn  (styled by .tts-action-btn)
+# error-message      (app.js inline cssText for toasts; unstyled inside #documentList)
+# no-sources-note    (ui/chat-ui.js inline cssText)
+# rag-status         (ui/chat-ui.js inline cssText with hard-coded colours)
+# ob-back ob-skip    (styled by .ob-btn)
+# ob-help-btn        (styled by .icon-btn)
+# ob-live            (styled by .visually-hidden)
+# tooltip-left       (JS adds it; no rule)

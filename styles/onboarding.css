@@ -1,0 +1,346 @@
+/* Onboarding: guided tour overlay, card, spotlight, help menu.
+   Tokens: styles/tokens.css. Direction: .impeccable/redesign/direction.md
+
+   The tour card is a floating --surface panel (--radius-panel, --shadow-3)
+   that rises in. The dim is --scrim; anchored steps cut a soft rounded window
+   around the target with a green ring. On mobile (<=768px) the card is a
+   bottom sheet. Motion is transform/opacity only; geometry (left/top/width/
+   height, set inline by onboarding.js) snaps rather than animating.
+   Reduced motion: base.css stops every animation and transition globally.
+   onboarding.js builds this DOM; the step strings arrive in ALL CAPS, so the
+   counter and tag pill are recased here to sentence case. */
+
+.ob-root {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+}
+
+.ob-root[hidden],
+.ob-backdrop[hidden],
+.ob-spotlight[hidden],
+.ob-eyebrow[hidden],
+.ob-status[hidden],
+.ob-beak[hidden],
+.ob-help-menu[hidden] { display: none; }
+
+/* Full dim for centered (un-anchored) steps. No blur: the scrim alone. */
+.ob-backdrop {
+    position: absolute;
+    inset: 0;
+    background: var(--scrim);
+    animation: ob-fade-in var(--dur) var(--ease-out) both;
+}
+
+/* Spotlight cutout: an oversized shadow dims everything around the target.
+   Radius follows the new card family; the ring and a thin wash mark focus. */
+.ob-spotlight {
+    position: absolute;
+    border-radius: var(--radius-card);
+    box-shadow: 0 0 0 6px var(--accent-wash),
+                0 0 0 9999px var(--scrim);
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+    pointer-events: none;
+    animation: ob-fade-in var(--dur) var(--ease-out) both;
+}
+
+/* ---- Card ---- */
+.ob-card {
+    position: absolute;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space);
+    width: min(360px, calc(100vw - 32px));
+    padding: calc(var(--space) * 2.5);
+    background: var(--surface);
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-3);
+    color: var(--ink);
+    animation: rise-in var(--dur-slow) var(--ease-out) both;
+}
+
+/* The engine focuses the dialog on every step; hug the edge instead of the
+   base 3px-offset ring so it reads as one calm frame. */
+.ob-card:focus-visible { outline-offset: 0; }
+
+.ob-card > .ob-title,
+.ob-card > .ob-body,
+.ob-card > .ob-status,
+.ob-card > .ob-actions,
+.ob-live { grid-column: 1 / -1; } /* .ob-live is .visually-hidden */
+.ob-card > .ob-actions { order: 2; }
+
+.ob-card--center {
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    animation-name: ob-rise-center;
+}
+
+@keyframes ob-fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+@keyframes ob-rise-center {
+    from { opacity: 0; transform: translate(-50%, calc(-50% + 8px)); }
+    to   { opacity: 1; transform: translate(-50%, -50%); }
+}
+
+/* Step indicator: quiet "Step 01 / 07" at the top right, tabular numerals.
+   (The engine renders a text counter, not dot markup.) */
+.ob-counter {
+    grid-area: 1 / 1 / 2 / -1;
+    justify-self: end;
+    margin: 0 0 calc(var(--space) * 1.5);
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+    color: var(--ink-secondary);
+    text-transform: lowercase;
+    white-space: nowrap;
+}
+
+/* Soft tag pill, placed below the body (never above the title).
+   `order` moves it after title/body/status but before the actions. */
+.ob-eyebrow {
+    grid-column: 1 / -1;
+    order: 1;
+    justify-self: start;
+    display: inline-block;
+    margin: 0 0 calc(var(--space) * 1.5);
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    line-height: 1.4;
+    text-transform: lowercase;
+}
+
+.ob-counter::first-letter,
+.ob-eyebrow::first-letter { text-transform: uppercase; }
+
+.ob-title {
+    margin: 0 0 var(--space);
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    color: var(--ink);
+}
+
+.ob-body {
+    margin: 0 0 calc(var(--space) * 2.5);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    text-wrap: pretty;
+    color: var(--ink-secondary);
+}
+
+/* Live state line (model-load progress, "waiting for model", JIT note):
+   an opaque accent-soft block, accent-ink text. No side bar. */
+.ob-status {
+    margin: calc(var(--space) * -1) 0 calc(var(--space) * 2.5);
+    padding: var(--space) calc(var(--space) * 1.5);
+    border-radius: var(--radius-control);
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-family: var(--font-body);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+}
+
+/* ---- Actions: ghost Skip, soft Back, ink-pill Next ---- */
+.ob-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space);
+}
+
+.ob-spacer { flex: 1; }
+
+.ob-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 10px 16px;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--ink-secondary);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.ob-btn:hover:not(:disabled) {
+    color: var(--ink);
+    transform: var(--lift);
+}
+
+.ob-btn:active:not(:disabled) { transform: none; }
+
+.ob-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.ob-skip { padding-inline: 12px; }
+
+.ob-skip:hover:not(:disabled) { background: var(--surface-sunk); }
+
+.ob-back {
+    background: var(--surface-sunk);
+    color: var(--ink);
+}
+
+.ob-next {
+    background: var(--ink);
+    color: var(--surface);
+    box-shadow: var(--shadow-1);
+}
+
+.ob-next:hover:not(:disabled) {
+    background: color-mix(in oklab, var(--ink) 86%, var(--accent));
+    color: var(--surface);
+    box-shadow: var(--shadow-2);
+}
+
+/* Beak: a rotated square bridging card and target, its tip softly rounded.
+   The engine sets the free-axis offset inline. */
+.ob-beak {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    margin: -7px;
+    background: var(--surface);
+    transform: rotate(45deg);
+    pointer-events: none;
+}
+
+.ob-beak--up    { top: 0;    border-top-left-radius: 4px; }
+.ob-beak--down  { bottom: 0; border-bottom-right-radius: 4px; }
+.ob-beak--left  { left: 0;   border-bottom-left-radius: 4px; }
+.ob-beak--right { right: 0;  border-top-right-radius: 4px; }
+
+/* ---- Mobile (<=768px): bottom sheet ---- */
+@media (max-width: 768px) {
+    .ob-card,
+    .ob-card--center {
+        left: 0;
+        right: 0;
+        top: auto;
+        bottom: 0;
+        width: auto;
+        max-height: 85vh;
+        overflow-y: auto;
+        transform: none;
+        border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+        box-shadow: 0 0 0 1px var(--edge),
+                    0 -12px 32px -8px rgb(var(--shadow-rgb) / calc(0.16 * var(--shadow-k)));
+        padding: calc(var(--space) * 4) calc(var(--space) * 2.5)
+                 max(calc(var(--space) * 3), env(safe-area-inset-bottom));
+        animation: ob-sheet-up var(--dur-slow) var(--ease-out) both;
+    }
+
+    /* Grab handle. */
+    .ob-card::before {
+        content: "";
+        position: absolute;
+        top: calc(var(--space) * 1.25);
+        left: 50%;
+        width: 36px;
+        height: 4px;
+        margin-left: -18px;
+        border-radius: var(--radius-pill);
+        background: color-mix(in srgb, var(--ink-secondary) 30%, transparent);
+    }
+
+    .ob-beak { display: none; }
+
+    /* Target sits in the lower half (composer): dock the sheet at the top. */
+    .ob-card.ob-card--top {
+        top: max(8px, env(safe-area-inset-top));
+        bottom: auto;
+        border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+        animation-name: ob-sheet-down;
+    }
+}
+
+@keyframes ob-sheet-down {
+    from { transform: translateY(-100%); }
+    to   { transform: none; }
+}
+
+@keyframes ob-sheet-up {
+    from { transform: translateY(100%); }
+    to   { transform: none; }
+}
+
+/* ---- Header help control: .icon-btn (base.css) + a small popover ---- */
+.ob-help {
+    position: relative;
+    display: inline-flex;
+}
+
+.ob-help-btn[aria-expanded="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.ob-help-menu {
+    position: absolute;
+    top: calc(100% + var(--space));
+    right: 0;
+    z-index: 900;
+    min-width: 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px;
+    background: var(--surface);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-3);
+    transform-origin: top right;
+    animation: rise-in var(--dur-slow) var(--ease-out) both;
+}
+
+.ob-help-item {
+    min-height: 40px;
+    padding: var(--space) calc(var(--space) * 1.5);
+    border: none;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--ink-secondary);
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.ob-help-item:hover,
+.ob-help-item:focus-visible {
+    background: var(--accent-soft);
+    color: var(--ink);
+}
+
+.ob-help-item:focus-visible { outline-offset: -2px; }

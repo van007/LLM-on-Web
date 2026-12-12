@@ -1,12 +1,12 @@
 {
-    "version": "0.4.1",
+    "version": "0.5.2",
     "name": "LLM on Web - Local AI Assistant",
     "short_name": "LLM on Web",
     "description": "A private AI assistant that runs entirely in your browser using local language models",
     "start_url": "/",
     "display": "standalone",
-    "theme_color": "#F4F3EF",
-    "background_color": "#F4F3EF",
+    "theme_color": "#D6E6E2",
+    "background_color": "#E9F1EC",
     "orientation": "portrait-primary",
     "categories": ["productivity", "utilities"],
     "icons": [

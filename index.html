@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="LLM on Web - Local AI assistant running entirely in your browser">
-    <meta name="theme-color" content="#F4F3EF">
+    <meta name="theme-color" content="#D6E6E2">
 
     <!-- Theme init (runs before paint to avoid flash). Reads saved preference,
          falls back to system. Toggle wiring lives at the end of <body>. -->
@@ -16,26 +16,41 @@
                     || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
                 document.documentElement.setAttribute('data-theme', theme);
                 var meta = document.querySelector('meta[name="theme-color"]');
-                if (meta) meta.setAttribute('content', theme === 'dark' ? '#0A0B0D' : '#F4F3EF');
+                if (meta) meta.setAttribute('content', theme === 'dark' ? '#081314' : '#D6E6E2');
             } catch (e) {}
         })();
     </script>
 
     <title>LLM on Web - Local AI Assistant</title>
 
-    <!-- Brand fonts: Bricolage Grotesque (display), Geist (body), Geist Mono (mono).
+    <!-- Brand fonts: Geist (display + UI), Geist Mono (numbers + code).
          Self-hosted WOFF2 for offline-capable PWA (no third-party origin). -->
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/geist-400.woff2" crossorigin>
-    <link rel="preload" as="font" type="font/woff2" href="assets/fonts/bricolage-grotesque-700.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="assets/fonts/geist-600.woff2" crossorigin>
     <link rel="stylesheet" href="assets/fonts/fonts.css">
 
-    <link rel="stylesheet" href="styles.css">
+    <!-- Styles, in cascade order: tokens, base, then one file per area. -->
+    <link rel="stylesheet" href="styles/tokens.css">
+    <link rel="stylesheet" href="styles/base.css">
+    <link rel="stylesheet" href="styles/shell.css">
+    <link rel="stylesheet" href="styles/conversation.css">
+    <link rel="stylesheet" href="styles/composer.css">
+    <link rel="stylesheet" href="styles/sidebar.css">
+    <link rel="stylesheet" href="styles/onboarding.css">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/icon-32.png">
     <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
     <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
 </head>
 <body>
+    <!-- Backdrop region (base.css): mist sky + rolling hills. Decorative only. -->
+    <div class="backdrop" aria-hidden="true">
+        <svg class="backdrop-hill backdrop-hill--1" viewBox="0 0 1440 320" preserveAspectRatio="none" focusable="false"><path d="M0 150C160 112 300 92 470 118C640 146 762 98 940 84C1110 72 1262 112 1440 98V320H0Z"/></svg>
+        <svg class="backdrop-hill backdrop-hill--2" viewBox="0 0 1440 320" preserveAspectRatio="none" focusable="false"><path d="M0 190C140 170 262 150 420 166C600 184 702 214 880 188C1060 162 1200 150 1440 176V320H0Z"/></svg>
+        <svg class="backdrop-hill backdrop-hill--3" viewBox="0 0 1440 320" preserveAspectRatio="none" focusable="false"><path d="M0 236C180 214 330 206 520 228C700 250 860 222 1020 210C1180 198 1310 222 1440 232V320H0Z"/></svg>
+        <svg class="backdrop-hill backdrop-hill--4" viewBox="0 0 1440 320" preserveAspectRatio="none" focusable="false"><path d="M0 280C200 258 380 262 560 276C760 292 920 262 1120 256C1280 251 1370 264 1440 270V320H0Z"/></svg>
+    </div>
+
     <div class="app-container">
         <header class="app-header" role="banner">
             <img src="assets/icons/icon.png" alt="LLM on Web Logo" class="app-icon">
@@ -51,45 +66,45 @@
                             <h4>Models</h4>
                             <div class="status-info">
                                 <div class="status-item">
-                                    <span class="status-label">LLM:</span>
+                                    <span class="status-label">LLM</span>
                                     <span class="status-value" id="statusLLM">Loading...</span>
                                 </div>
                                 <div class="status-item">
-                                    <span class="status-label">Embeddings:</span>
+                                    <span class="status-label">Embeddings</span>
                                     <span class="status-value" id="statusEmbedding">Loading...</span>
                                 </div>
                                 <div class="status-item">
-                                    <span class="status-label">TTS:</span>
+                                    <span class="status-label">TTS</span>
                                     <span class="status-value" id="statusTTS">Loading...</span>
                                 </div>
                             </div>
                         </div>
                         <div class="status-section">
-                            <h4>Generation Parameters</h4>
+                            <h4>Generation parameters</h4>
                             <div class="status-info">
                                 <div class="status-item">
-                                    <span class="status-label">Temperature:</span>
+                                    <span class="status-label">Temperature</span>
                                     <span class="status-value" id="statusTemp">1.0</span>
                                 </div>
                                 <div class="status-item">
-                                    <span class="status-label">Top-p:</span>
+                                    <span class="status-label">Top-p</span>
                                     <span class="status-value" id="statusTopP">0.9</span>
                                 </div>
                                 <div class="status-item">
-                                    <span class="status-label">Max Tokens:</span>
+                                    <span class="status-label">Max tokens</span>
                                     <span class="status-value" id="statusMaxTokens">256</span>
                                 </div>
                             </div>
                         </div>
                         <div class="status-section">
-                            <h4>RAG System</h4>
+                            <h4>RAG system</h4>
                             <div class="status-info">
                                 <div class="status-item">
-                                    <span class="status-label">Status:</span>
+                                    <span class="status-label">Status</span>
                                     <span class="status-value" id="statusRAG">Disabled</span>
                                 </div>
                                 <div class="status-item">
-                                    <span class="status-label">Documents:</span>
+                                    <span class="status-label">Documents</span>
                                     <span class="status-value" id="statusDocs">0 documents</span>
                                 </div>
                             </div>
@@ -125,9 +140,9 @@
             <div class="chat-container">
                 <div class="chat-transcript" id="chatTranscript" role="log" aria-label="Chat conversation">
                     <div class="welcome-message">
-                        <p class="welcome-eyebrow">100% ON-DEVICE · NO SERVER</p>
                         <h2>Your AI, running <span class="welcome-accent">locally</span>.</h2>
                         <p class="welcome-lede">A private assistant that runs entirely in your browser. No data ever leaves your device.</p>
+                        <p class="welcome-eyebrow">100% on-device · no server</p>
                         <div class="capability-chips" aria-hidden="true">
                             <span class="capability-chip">Chat</span>
                             <span class="capability-chip">RAG</span>
@@ -142,7 +157,7 @@
                         <textarea
                             id="chatInput"
                             class="chat-input"
-                            placeholder="Type your message... (Enter to send, Shift+Enter for newline)"
+                            placeholder="Message LLM on Web…"
                             aria-label="Message input"
                             rows="1"
                         ></textarea>
@@ -154,12 +169,12 @@
                                 disabled
                             >
                                 <span class="btn-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <line x1="22" y1="2" x2="11" y2="13"></line>
-                                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+                                        <line x1="12" y1="19" x2="12" y2="5"></line>
+                                        <polyline points="5 12 12 5 19 12"></polyline>
                                     </svg>
                                 </span>
-                                Send
+                                <span class="visually-hidden">Send</span>
                             </button>
                             <button
                                 id="stopBtn"
@@ -172,7 +187,7 @@
                                         <rect x="5" y="5" width="14" height="14" rx="2"></rect>
                                     </svg>
                                 </span>
-                                Stop
+                                <span class="visually-hidden">Stop</span>
                             </button>
                         </div>
                     </div>
@@ -201,7 +216,7 @@
 
                 <div class="sidebar-content">
                     <section class="settings-section">
-                        <h3>Model Configuration</h3>
+                        <h3>Model configuration</h3>
 
                         <div class="form-group">
                             <label for="backendSelect">
@@ -267,7 +282,7 @@
                     </section>
 
                     <section class="settings-section">
-                        <h3>Generation Parameters</h3>
+                        <h3>Generation parameters</h3>
 
                         <div class="form-group">
                             <label for="temperatureSlider">
@@ -336,7 +351,7 @@
                     <section class="settings-section">
                         <h3>
                             <span class="label-with-info">
-                                RAG Settings
+                                RAG settings
                                 <span class="info-icon" tabindex="0" aria-label="RAG Settings information">
                                     i
                                     <span class="tooltip">Retrieval-Augmented Generation allows the AI to search through your uploaded documents to provide more accurate, context-aware responses based on your specific content.</span>
@@ -425,7 +440,7 @@
                     <section class="settings-section">
                         <h3>
                             <span class="label-with-info">
-                                Document Management
+                                Document management
                                 <span class="info-icon" tabindex="0" aria-label="Document Management information">
                                     i
                                     <span class="tooltip">Manage your uploaded documents stored in the browser's vector database. Documents are converted to embeddings for semantic search when RAG is enabled.</span>
@@ -442,10 +457,12 @@
 
                         <div class="document-actions">
                             <button id="refreshDocsBtn" class="btn btn-secondary">
-                                🔄 Refresh
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg>
+                                Refresh
                             </button>
                             <button id="clearAllDocsBtn" class="btn btn-danger">
-                                🗑️ Clear All
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path></svg>
+                                Clear All
                             </button>
                         </div>
                     </section>
@@ -501,7 +518,7 @@
             var meta = document.querySelector('meta[name="theme-color"]');
             function apply(theme) {
                 document.documentElement.setAttribute('data-theme', theme);
-                if (meta) meta.setAttribute('content', theme === 'dark' ? '#0A0B0D' : '#F4F3EF');
+                if (meta) meta.setAttribute('content', theme === 'dark' ? '#081314' : '#D6E6E2');
                 if (btn) {
                     btn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
                     btn.setAttribute('aria-pressed', String(theme === 'dark'));

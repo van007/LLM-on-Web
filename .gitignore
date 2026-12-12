@@ -57,3 +57,6 @@ transformers-guide.md
 tts.md
 CLAUDE.md
 DESIGN_OVERHAUL_PLAN.md
+# Impeccable: screenshots and hook cache (local only)
+.impeccable/redesign/shots-*/
+.impeccable/hook.cache.json

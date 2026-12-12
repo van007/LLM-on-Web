@@ -1,0 +1,8 @@
+# https hosts the code references (grep over tracked source, excluding docs/.claude)
+cdn.jsdelivr.net        # @huggingface/transformers@3.7.3, kokoro-js@1.2.1 (ES module imports)
+cdnjs.cloudflare.com    # PDF.js 2.6.347 + worker
+huggingface.co          # model files (Transformers.js fetches)
+cdn-lfs.huggingface.co  # model file LFS (referenced in sw.js runtime cache rules)
+fonts.googleapis.com    # sw.js runtime-cache rule only (no stylesheet loads it; fonts are self-hosted)
+fonts.gstatic.com       # sw.js runtime-cache rule only
+# Runtime redirect targets of huggingface.co model downloads (CDN/XET buckets, e.g. *.hf.co) also appear in the network log; they are part of the same model fetch.

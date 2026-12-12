@@ -8,17 +8,26 @@ const logger = {
     debug: LOGGING_ENABLED ? console.debug.bind(console) : () => {}
 };
 
-const VERSION = '0.4.1';
+const VERSION = '0.5.2';
 const CACHE_NAME = `llm-web-v${VERSION}`;
 const APP_SHELL_FILES = [
     '/',
     '/index.html',
-    '/styles.css',
+    // Stylesheets, split by area (organic refresh)
+    '/styles/tokens.css',
+    '/styles/base.css',
+    '/styles/shell.css',
+    '/styles/conversation.css',
+    '/styles/composer.css',
+    '/styles/sidebar.css',
+    '/styles/onboarding.css',
     '/app.js',
     '/manifest.webmanifest',
     // First-launch guided tour (offline-capable — part of the app shell)
     '/onboarding/onboarding.js',
     '/onboarding/steps.js',
+    '/assets/icons/icon-32.png',
+    '/assets/icons/icon.png',
     '/assets/icons/icon-192.png',
     '/assets/icons/icon-512.png',
     // Self-hosted brand fonts (offline-capable, Phase 2)
@@ -27,9 +36,7 @@ const APP_SHELL_FILES = [
     '/assets/fonts/geist-500.woff2',
     '/assets/fonts/geist-600.woff2',
     '/assets/fonts/geist-mono-400.woff2',
-    '/assets/fonts/geist-mono-500.woff2',
-    '/assets/fonts/bricolage-grotesque-700.woff2',
-    '/assets/fonts/bricolage-grotesque-800.woff2'
+    '/assets/fonts/geist-mono-500.woff2'
 ];
 
 const RUNTIME_CACHE_NAME = `llm-web-runtime-v${VERSION}`;
