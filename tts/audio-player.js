@@ -23,6 +23,9 @@ export class AudioPlayer {
         this.currentChunkIndex = 0;
         // Streaming mode flag
         this.isStreaming = false;
+        // True while a chunk is being decoded/started, so two starts never overlap
+        this.isStarting = false;
+        this.stopped = false;
     }
 
     async initialize() {
@@ -56,7 +59,7 @@ export class AudioPlayer {
 
             // Consume the audio stream
             for await (const audioData of audioGenerator) {
-                if (this.abortController && this.abortController.signal.aborted) {
+                if (this.stopped) {
                     logger.log('[AudioPlayer] Streaming aborted');
                     break;
                 }
@@ -86,9 +89,9 @@ export class AudioPlayer {
                 // Add to queue
                 this.audioQueue.push(audioData);
 
-                // Start playing first chunk immediately
-                if (!this.isPlaying && this.audioQueue.length === 1) {
-                    logger.log('[AudioPlayer] Starting playback of first streaming chunk');
+                // Start playback if idle (first chunk, or generation fell behind playback).
+                // Never while paused: that would replace the paused chunk and skip its rest.
+                if (!this.isPlaying && !this.isPaused && !this.isStarting) {
                     await this.playNext();
                 }
 
@@ -101,6 +104,10 @@ export class AudioPlayer {
             throw error;
         } finally {
             this.isStreaming = false;
+            // Last chunk already finished while we waited for the stream to close
+            if (!this.stopped && !this.isPlaying && !this.isPaused && !this.isStarting && this.audioQueue.length === 0) {
+                this.handlePlaybackEnd();
+            }
         }
     }
 
@@ -183,7 +190,9 @@ export class AudioPlayer {
 
     async playBuffer(buffer) {
         if (this.currentSource) {
-            this.stop();
+            this.currentSource.onended = null;
+            this.currentSource.disconnect();
+            this.currentSource.stop();
         }
 
         this.currentSource = this.audioContext.createBufferSource();
@@ -212,6 +221,7 @@ export class AudioPlayer {
     }
 
     async playNext() {
+        if (this.isStarting) return;
         if (this.audioQueue.length === 0) {
             this.isPlaying = false;
             return;
@@ -219,11 +229,16 @@ export class AudioPlayer {
 
         const nextAudio = this.audioQueue.shift();
 
-        // If we're in chunked playback mode, use special handling
-        if (this.totalDuration > 0) {
-            await this.playNextChunk(nextAudio);
-        } else {
-            await this.playAudioData(nextAudio);
+        this.isStarting = true;
+        try {
+            // If we're in chunked playback mode, use special handling
+            if (this.totalDuration > 0) {
+                await this.playNextChunk(nextAudio);
+            } else {
+                await this.playAudioData(nextAudio);
+            }
+        } finally {
+            this.isStarting = false;
         }
     }
 
@@ -249,10 +264,12 @@ export class AudioPlayer {
                 throw new Error('Unsupported audio data format');
             }
 
+            if (this.stopped) return; // stop() was pressed while decoding
             this.currentBuffer = audioBuffer;
 
             // Play the buffer while maintaining chunked playback state
             if (this.currentSource) {
+                this.currentSource.onended = null;
                 this.currentSource.disconnect();
                 this.currentSource.stop();
                 this.currentSource = null;
@@ -322,7 +339,9 @@ export class AudioPlayer {
     }
 
     stop() {
+        this.stopped = true;
         if (this.currentSource) {
+            this.currentSource.onended = null;
             this.currentSource.disconnect();
             this.currentSource.stop();
             this.currentSource = null;
@@ -358,6 +377,9 @@ export class AudioPlayer {
 
         if (this.audioQueue.length > 0) {
             this.playNext();
+        } else if (this.isStreaming) {
+            // Generation is behind playback: wait for the next chunk, don't end
+            return;
         } else {
             // Reset cumulative tracking when all chunks are done
             this.totalDuration = 0;

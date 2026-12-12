@@ -57,8 +57,9 @@ export class TTSEngine {
         const tokenCount = this.estimateTokenCount(text);
         logger.log(`[TTS] Text length: ${text.length} chars, estimated tokens: ${tokenCount}`);
 
-        // Use streaming for messages > 100 tokens
-        if (tokenCount > 100) {
+        // Kokoro truncates each piece at ~510 phoneme tokens, so anything
+        // longer than one safe piece goes through the pre-split streaming path.
+        if (text.length > 250) {
             logger.log('[TTS] Using streaming generation for long text');
             return this.generateStreamingSpeech(text, options);
         }
@@ -120,7 +121,9 @@ export class TTSEngine {
             // Create async generator for audio chunks
             const audioGenerator = async function* () {
                 // Add text to splitter immediately
-                splitter.push(text);
+                // Pre-split so no sentence exceeds Kokoro's ~510-token cap (it would be cut off).
+                // Newlines are sentence breaks for TextSplitterStream.
+                splitter.push(this.splitTextIntoChunks(text, 250).join('\n'));
                 splitter.close();
 
                 // Process the stream and yield audio chunks
