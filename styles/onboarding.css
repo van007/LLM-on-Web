@@ -457,6 +457,15 @@
 .setup-later .setup-name,
 .setup-later .setup-size { color: var(--ink-secondary); }
 
+/* Optional models: a checked row looks like a required one; an unchecked row shows no bar. */
+.setup-pick { display: inline-flex; align-items: center; gap: var(--space); cursor: pointer; }
+.setup-pick input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.setup-pick input:disabled { cursor: default; }
+.setup-later:has(input:checked) { background: var(--surface-sunk) !important; box-shadow: none; }
+.setup-later:has(input:checked) .setup-name,
+.setup-later:has(input:checked) .setup-size { color: var(--ink); }
+.setup-later:not(:has(input:checked)) progress { display: none; }
+
 .setup-status {
     min-height: 1.5em;
     margin: 0 0 calc(var(--space) * 1.5);

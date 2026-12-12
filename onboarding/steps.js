@@ -13,6 +13,7 @@
 //   .tts-button         → per-message play button (created when a reply lands)
 //   .download-chat-btn  → per-message "download chat (markdown)" button
 //   #settingsBtn        → header settings/replay control cluster
+//   #imgBtn             → composer Image toggle (hidden without WebGPU → centered card)
 //
 // Orchestration / gating fields are declarative markers consumed across phases:
 //   placement   'center' | 'top' | 'bottom' | 'left' | 'right'   (Phase 1–2)
@@ -32,7 +33,7 @@ const STEPS = [
         placement: 'center',
         eyebrow: '100% ON-DEVICE',
         title: 'Welcome to LLM on Web',
-        body: 'A complete AI assistant that runs entirely in your browser — chat, document search, and speech, all on your device. Nothing you type or upload ever leaves it. This quick tour walks the whole pipeline. Take it now, or skip and explore.',
+        body: 'A complete AI assistant that runs entirely in your browser — chat, document search, speech, and images, all on your device. Nothing you type or upload ever leaves it. This quick tour walks the whole pipeline. Take it now, or skip and explore.',
     },
     {
         id: 'models',
@@ -52,6 +53,14 @@ const STEPS = [
         eyebrow: 'CHAT',
         title: 'Ask anything',
         body: 'Type a message and press Enter to send. Replies stream in token by token, and you can stop generation at any time.',
+    },
+    {
+        id: 'image',
+        target: '#imgBtn',
+        placement: 'top',
+        eyebrow: 'IMAGES',
+        title: 'Make a picture',
+        body: 'Turn on Image and your next message becomes a 512×512 picture instead of a reply. The image model (2.5 GB) downloads on first use and runs on your device.',
     },
     {
         id: 'docs',
@@ -131,7 +140,7 @@ const SETTINGS_STEPS = [
         scrollIntoView: true,
         eyebrow: 'ENGINE',
         title: 'Backend & models',
-        body: 'Pick the compute backend — WebGPU is fastest, WASM works everywhere, Auto-detect usually gets it right. Below it you choose the language, speech, and embedding models. Tap any ⓘ for the trade-offs.',
+        body: 'Pick the compute backend — WebGPU is fastest, WASM works everywhere, Auto-detect usually gets it right. Below it you choose the language, speech, image, and embedding models. Tap any ⓘ for the trade-offs.',
     },
     {
         id: 's-sampling',
@@ -154,6 +163,17 @@ const SETTINGS_STEPS = [
         eyebrow: 'THINKING',
         title: 'Think first, or answer fast',
         body: 'On: the model reasons step by step before it answers. Answers are better, but slower. Off: it answers at once. Your choice is saved for next time.',
+    },
+    {
+        id: 's-image',
+        target: '#imageStepsSlider',
+        placement: 'left',
+        opensPanel: 'settings',
+        track: 'settings',
+        scrollIntoView: true,
+        eyebrow: 'IMAGES',
+        title: 'Tune your pictures',
+        body: 'Steps sets how many times the image model refines each picture. 1 is fastest, 2 is the default, and more steps add contrast but take longer. Your choice is saved for next time.',
     },
     {
         id: 's-rag',

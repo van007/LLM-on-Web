@@ -5,6 +5,7 @@ import { ragPipeline } from '../rag/rag.js';
 import { vectorStore } from '../embeddings/store.js';
 import { searchWikipedia } from '../rag/wikipedia.js';
 import { addTTSButton, stopAllTTS } from '../tts/tts-ui.js';
+import { generateImage } from '../image/image-engine.js';
 import logger from '../utils/logger.js';
 
 // Qwen3.5 thinks first: the prompt opens <think>, the reply closes it with </think>.
@@ -152,6 +153,7 @@ class ChatUI {
                 if (msg.sources && msg.sources.length > 0) {
                     this.addSourcesToMessage(messageElement, msg.sources);
                 }
+                if (msg.image) this.addImageToMessage(messageElement, msg.image.blob, msg.image.prompt);
                 this.elements.chatTranscript.appendChild(messageElement);
 
                 // Add TTS button for assistant messages in history
@@ -165,7 +167,7 @@ class ChatUI {
         }
     }
 
-    async sendMessage(content, { useWikipedia = false } = {}) {
+    async sendMessage(content, { useWikipedia = false, useImage = false } = {}) {
         if (this.isGenerating) {
             logger.warn('Generation already in progress');
             return;
@@ -194,6 +196,8 @@ class ChatUI {
         let sources = [];
 
         try {
+            if (useImage) return await this.sendImageReply(content);
+
             // Reply box first: its label says what happens before thinking starts.
             const messageElement = this.createMessageElement('assistant', '');
             const contentElement = messageElement.querySelector('.message-content');
@@ -340,6 +344,46 @@ class ChatUI {
             this.abortController = null;
             this.updateGeneratingState(false);
         }
+    }
+
+    // Image reply (SD-Turbo): the progress label, then the picture and a Download button.
+    async sendImageReply(prompt) {
+        const messageElement = this.createMessageElement('assistant', '');
+        const status = this.createThinkingBlock('', 'Starting the image model…', true);
+        messageElement.querySelector('.message-content').append(status);
+        this.elements.chatTranscript.appendChild(messageElement);
+        this.scrollToBottom();
+        const MB = (b) => Math.round(b / 1e6);
+        try {
+            const blob = await generateImage(prompt, {
+                steps: parseInt(document.getElementById('imageStepsSlider')?.value || 2),
+                signal: this.abortController.signal,
+                onProgress: ({ phase, loaded, total }) => this.setThinkingLabel(status, phase === 'download'
+                    ? `Downloading the image model (once): ${MB(loaded)} of ${MB(total)} MB`
+                    : `Drawing… step ${loaded} of ${total}`, true)
+            });
+            if (!blob) { messageElement.remove(); return; } // stopped
+            status.remove();
+            this.addImageToMessage(messageElement, blob, prompt);
+            this.scrollToBottom();
+            await this.saveMessage('assistant', '', null, null, { blob, prompt });
+        } catch (error) {
+            logger.error('[ChatUI] Image generation failed:', error);
+            status.remove();
+            messageElement.querySelector('.message-content').textContent = `Could not make the image: ${error.message}`;
+        }
+    }
+
+    addImageToMessage(messageElement, blob, prompt) {
+        const url = URL.createObjectURL(blob);
+        const img = Object.assign(document.createElement('img'), { className: 'message-image', src: url, alt: prompt, width: 512, height: 512 });
+        const download = Object.assign(document.createElement('a'), {
+            className: 'tts-action-btn download-image-btn', href: url, download: 'image.png', title: 'Download image'
+        });
+        download.setAttribute('aria-label', 'Download image as PNG');
+        download.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+        messageElement.querySelector('.message-content').append(img);
+        messageElement.append(download);
     }
 
     async stopGeneration() {
@@ -504,6 +548,7 @@ class ChatUI {
         const sessionMessages = messages
             .filter(msg => msg.sessionId === this.currentSessionId)
             .sort((a, b) => a.timestamp - b.timestamp)
+            .filter((msg, i, all) => !msg.image && !all[i + 1]?.image) // image turns are not text the model should see
             .map(msg => ({
                 role: msg.role,
                 content: msg.content
@@ -520,7 +565,7 @@ class ChatUI {
         return sessionMessages;
     }
 
-    async saveMessage(role, content, sources = null, thinking = null) {
+    async saveMessage(role, content, sources = null, thinking = null, image = null) {
         const message = {
             id: `${this.currentSessionId}_${Date.now()}`,
             sessionId: this.currentSessionId,
@@ -528,6 +573,7 @@ class ChatUI {
             content,
             sources,
             ...(thinking && { thinking }),
+            ...(image && { image }), // { blob, prompt }: IndexedDB stores the PNG Blob as is
             timestamp: Date.now()
         };
 
@@ -719,12 +765,13 @@ class ChatUI {
         const exportData = {
             sessionId: this.currentSessionId,
             exportedAt: new Date().toISOString(),
-            messages: sessionMessages.map(msg => ({
+            messages: await Promise.all(sessionMessages.map(async msg => ({
                 role: msg.role,
                 content: msg.content,
                 timestamp: new Date(msg.timestamp).toISOString(),
-                sources: msg.sources
-            }))
+                sources: msg.sources,
+                ...(msg.image && { image: { prompt: msg.image.prompt, png: await blobToDataURL(msg.image.blob) } })
+            })))
         };
 
         const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
@@ -773,6 +820,10 @@ export { chatUI, ChatUI };
 export async function initializeChatUI(elements) {
     await chatUI.initialize(elements);
     return chatUI;  // Return the chatUI instance, not the initialization result
+}
+
+function blobToDataURL(blob) {
+    return new Promise((resolve) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.readAsDataURL(blob); });
 }
 
 export async function sendChatMessage(content, options) {

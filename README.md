@@ -44,6 +44,7 @@
 - **RAG Support**: Upload documents for context-aware responses
 - **WebGPU Acceleration**: Fast inference with WebGPU, falls back to WASM
 - **Text-to-Speech**: High-quality speech synthesis with streaming support (Kokoro-82M)
+- **Image Generation**: Turn on **Image** in the composer and your message becomes a 512×512 picture (SD-Turbo, WebGPU only). Steps (1–4) are in Settings.
 - **Offline Capable**: Works offline once models are cached
 - **PWA**: Install as a native app on any platform
 - **Multiple File Formats**: Supports TXT, MD, PDF, HTML, JSON, and code files
@@ -101,8 +102,9 @@ netlify deploy
 - **Text Generation**: Qwen2.5-0.5B-Instruct (500M parameters)
 - **Embeddings**: all-MiniLM-L6-v2 (384 dimensions)
 - **Text-to-Speech**: Kokoro-82M (82M parameters)
+- **Image Generation**: SD-Turbo ([schmuell/sd-turbo-ort-web](https://huggingface.co/schmuell/sd-turbo-ort-web), fp16 ONNX of [stabilityai/sd-turbo](https://huggingface.co/stabilityai/sd-turbo)), run with onnxruntime-web on WebGPU in a worker. License: Stability AI Non-Commercial Research Community License
 
-Models are automatically downloaded and cached on first use (~200-500MB for LLM/embeddings, ~330MB for TTS).
+Models are automatically downloaded and cached on first use (~200-500MB for LLM/embeddings, ~330MB for TTS, ~2.5GB for the image model on your first image).
 
 ## 📚 Using RAG (Retrieval Augmented Generation)
 
@@ -188,6 +190,9 @@ LLM-on-Web/
 │   ├── tts-engine.js # TTS model & streaming generation
 │   ├── audio-player.js # Audio playback & streaming queue
 │   └── tts-ui.js    # TTS UI components & streaming UI
+├── image/           # Image generation (SD-Turbo)
+│   ├── image-engine.js # Lazy worker start, generateImage()
+│   └── worker.js    # Model download, cache & sampling loop on WebGPU
 ├── onboarding/      # First-run guided tour
 │   ├── onboarding.js # Tour engine, overlay & coachmarks
 │   └── steps.js     # Tour step definitions

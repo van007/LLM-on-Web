@@ -84,9 +84,10 @@
     border-radius: var(--radius-pill);
 }
 
-/* Wikipedia toggle: a serif W, so it reads as Wikipedia, not web search.
+/* Wikipedia and Image toggles. Wikipedia: a serif W, so it reads as Wikipedia, not web search.
    Off = quiet outline; on = filled ink, like a pressed key. */
-#wikiBtn {
+#wikiBtn,
+#imgBtn {
     flex: none;
     width: 44px;
     height: 44px;
@@ -101,12 +102,14 @@
     line-height: 1;
 }
 
-#wikiBtn:hover {
+#wikiBtn:hover,
+#imgBtn:hover {
     color: var(--ink);
     border-color: var(--ink);
 }
 
-#wikiBtn[aria-pressed="true"] {
+#wikiBtn[aria-pressed="true"],
+#imgBtn[aria-pressed="true"] {
     background: var(--ink);
     border-color: var(--ink);
     color: var(--surface);

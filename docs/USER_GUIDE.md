@@ -29,6 +29,7 @@ LLM on Web is a Progressive Web App that runs AI language models **100% in your 
 - **Chat** with a local language model (Qwen2.5-0.5B-Instruct)
 - **Answer questions about your documents** using RAG (Retrieval Augmented Generation)
 - **Read responses aloud** with high-quality text-to-speech (Kokoro-82M)
+- **Make pictures** from a short description (SD-Turbo, 512×512; needs WebGPU). Turn on the **Image** button next to **W**, type what you want, and send. The image model (2.5 GB) downloads on your first picture.
 
 All processing happens on your machine using **WebGPU** (with an automatic **WASM** fallback). Once the models are cached, the app works **offline**.
 
@@ -138,6 +139,7 @@ Click the **gear icon** in the top-right to open the Settings panel.
 | **Backend** | `Auto-detect` (recommended), `WebGPU`, or `WASM`. WebGPU uses your GPU for speed; WASM works everywhere as a fallback. |
 | **Language Model** | The model that generates responses — Qwen2.5-0.5B-Instruct. |
 | **TTS Model** | The text-to-speech model — Kokoro-82M. |
+| **Image Model** | The image model — SD-Turbo (512×512). Shown only when your browser has WebGPU. |
 | **Embedding Model** | Creates vector representations of your documents for RAG search — all-MiniLM-L6-v2 (384 dimensions). |
 
 ### Generation Parameters
@@ -147,6 +149,12 @@ Click the **gear icon** in the top-right to open the Settings panel.
 | **Temperature** | 0.0–2.0 | Lower = focused and deterministic; higher = more creative and varied. |
 | **Top-p** | 0.0–1.0 | Nucleus sampling. Lower values keep output focused; higher values allow more variety. |
 | **Max Tokens** | 50–2048 | Maximum response length. One token ≈ 0.75 words. Higher = longer answers but slower. |
+
+### Image Generation
+
+| Setting | Range | Effect |
+| --- | --- | --- |
+| **Steps** | 1–4 | How many times the picture is refined. 1 is fastest; 3–4 add contrast. Default 2. |
 
 Each setting has a small **ⓘ** info icon — hover or focus it for an inline explanation.
 
@@ -212,6 +220,10 @@ Once installed, it launches in its own window and works offline (after the model
 
 **PDF text didn't extract well**
 - Complex or scanned PDFs may extract poorly. Try copying the text manually and uploading it as a `.txt` file.
+
+**Image does not appear**
+- Image needs WebGPU. Without it, the Image button is hidden.
+- The first picture downloads the image model (2.5 GB). Keep the tab open until it finishes.
 
 **Audio won't play**
 - The TTS model downloads separately on first use — give it a moment, then try **Play** again.

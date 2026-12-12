@@ -8,7 +8,7 @@ const logger = {
     debug: LOGGING_ENABLED ? console.debug.bind(console) : () => {}
 };
 
-const VERSION = '0.6.9';
+const VERSION = '0.7.3';
 const CACHE_NAME = `llm-web-v${VERSION}`;
 const APP_SHELL_FILES = [
     '/',
@@ -27,6 +27,9 @@ const APP_SHELL_FILES = [
     '/onboarding/onboarding.js',
     '/onboarding/steps.js',
     '/onboarding/setup.js',
+    // Image generation (SD-Turbo), loaded on the first image request
+    '/image/image-engine.js',
+    '/image/worker.js',
     '/assets/icons/icon-32.png',
     '/assets/icons/icon.svg',
     '/assets/bg/sky-light.webp',
@@ -108,8 +111,8 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Cache kokoro-js library and dependencies
-    if (url.origin === 'https://cdn.jsdelivr.net' && url.pathname.includes('kokoro-js')) {
+    // Cache kokoro-js library and dependencies, and the image worker's onnxruntime-web
+    if (url.origin === 'https://cdn.jsdelivr.net' && (url.pathname.includes('kokoro-js') || url.pathname.startsWith('/npm/onnxruntime-web@1.30.0/'))) { // + image model runtime
         event.respondWith(
             caches.open(RUNTIME_CACHE_NAME).then((cache) => {
                 return cache.match(request).then((cachedResponse) => {

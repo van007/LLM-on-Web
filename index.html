@@ -89,6 +89,10 @@
                                     <span class="status-label">TTS</span>
                                     <span class="status-value" id="statusTTS">Loading...</span>
                                 </div>
+                                <div class="status-item">
+                                    <span class="status-label">Image</span>
+                                    <span class="status-value" id="statusImage">Checking...</span>
+                                </div>
                             </div>
                         </div>
                         <div class="status-section">
@@ -105,6 +109,10 @@
                                 <div class="status-item">
                                     <span class="status-label">Max tokens</span>
                                     <span class="status-value" id="statusMaxTokens">256</span>
+                                </div>
+                                <div class="status-item" data-image-only>
+                                    <span class="status-label">Image steps</span>
+                                    <span class="status-value" id="statusImageSteps">2</span>
                                 </div>
                             </div>
                         </div>
@@ -180,16 +188,21 @@
                             <span class="capability-chip">Chat</span>
                             <span class="capability-chip">RAG</span>
                             <span class="capability-chip">Speech</span>
+                            <span class="capability-chip" data-image-only>Image</span>
                         </div>
                         <p class="loading-status">Loading models... This may take a few minutes on first run.</p>
                     </div>
                 </div>
 
-                <div class="quick-prompts" id="quickPrompts" aria-label="Ask Wikipedia">
+                <div class="quick-prompts" id="quickPrompts" aria-label="Quick prompts: Wikipedia questions and images">
                     <button type="button" class="quick-prompt" data-prompt="What caused the Great Emu War?"><span class="quick-prompt-mark" aria-hidden="true">W</span> Great Emu War</button>
+                    <button type="button" class="quick-prompt" data-image data-prompt="A lighthouse on a cliff at sunset, oil painting"><span class="quick-prompt-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="9" cy="9" r="2"></circle><path d="M21 15l-5-5L5 21"></path></svg></span> Lighthouse at sunset</button>
                     <button type="button" class="quick-prompt" data-prompt="How do tardigrades survive in space?"><span class="quick-prompt-mark" aria-hidden="true">W</span> Tardigrades in space</button>
+                    <button type="button" class="quick-prompt" data-image data-prompt="A red fox sleeping in fresh snow"><span class="quick-prompt-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="9" cy="9" r="2"></circle><path d="M21 15l-5-5L5 21"></path></svg></span> Fox in snow</button>
                     <button type="button" class="quick-prompt" data-prompt="What is the Voynich manuscript?"><span class="quick-prompt-mark" aria-hidden="true">W</span> Voynich manuscript</button>
+                    <button type="button" class="quick-prompt" data-image data-prompt="A cozy cabin in a pine forest at night, warm windows"><span class="quick-prompt-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="9" cy="9" r="2"></circle><path d="M21 15l-5-5L5 21"></path></svg></span> Forest cabin</button>
                     <button type="button" class="quick-prompt" data-prompt="Who built Machu Picchu and why?"><span class="quick-prompt-mark" aria-hidden="true">W</span> Machu Picchu</button>
+                    <button type="button" class="quick-prompt" data-image data-prompt="A bowl of ramen, studio photo"><span class="quick-prompt-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="9" cy="9" r="2"></circle><path d="M21 15l-5-5L5 21"></path></svg></span> Bowl of ramen</button>
                     <button type="button" class="quick-prompt" data-prompt="What is the Antikythera mechanism?"><span class="quick-prompt-mark" aria-hidden="true">W</span> Antikythera mechanism</button>
                     <button type="button" class="quick-prompt" data-prompt="How does a black hole form?"><span class="quick-prompt-mark" aria-hidden="true">W</span> Black holes</button>
                 </div>
@@ -212,6 +225,14 @@
                                 aria-label="Search Wikipedia for this message"
                                 title="Search Wikipedia for this message (sends your question to wikipedia.org)"
                             ><span aria-hidden="true">W</span></button>
+                            <button
+                                id="imgBtn"
+                                type="button"
+                                class="btn"
+                                aria-pressed="false"
+                                aria-label="Make an image from this message"
+                                title="Image: make a picture from this message (SD-Turbo, on this device; downloads 2.5 GB the first time)"
+                            ><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="9" cy="9" r="2"></circle><path d="M21 15l-5-5L5 21"></path></svg></button>
                             <button
                                 id="sendBtn"
                                 class="btn btn-primary"
@@ -301,7 +322,7 @@
                         </div>
 
                         <details class="settings-more">
-                            <summary>Speech and search models</summary>
+                            <summary>Speech, image and search models</summary>
                         <div class="form-group">
                             <label for="ttsModelSelect">
                                 <span class="label-with-info">
@@ -314,6 +335,21 @@
                             </label>
                             <select id="ttsModelSelect" class="form-control">
                                 <option value="onnx-community/Kokoro-82M-v1.0-ONNX">Kokoro-82M v1.0 (82M)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" data-image-only>
+                            <label for="imageModelSelect">
+                                <span class="label-with-info">
+                                    Image Model
+                                    <span class="info-icon" tabindex="0" aria-label="Image Model information">
+                                        i
+                                        <span class="tooltip">Makes a 512×512 picture from your message when Image is on. It needs WebGPU. It downloads (2.5 GB) on your first image and then works offline.</span>
+                                    </span>
+                                </span>
+                            </label>
+                            <select id="imageModelSelect" class="form-control">
+                                <option value="schmuell/sd-turbo-ort-web">SD-Turbo (512×512)</option>
                             </select>
                         </div>
 
@@ -418,6 +454,31 @@
                                 max="16384"
                                 step="64"
                                 value="4096"
+                            >
+                        </div>
+                    </section>
+
+                    <section class="settings-section" data-image-only>
+                        <h3>Image generation</h3>
+
+                        <div class="form-group">
+                            <label for="imageStepsSlider">
+                                <span class="label-with-info">
+                                    Steps <span id="imageStepsValue">2</span>
+                                    <span class="info-icon" tabindex="0" aria-label="Image steps information">
+                                        i
+                                        <span class="tooltip">How many times the model refines the picture. 1 is fastest. 2 is the default. 3 or 4 adds contrast and takes longer.</span>
+                                    </span>
+                                </span>
+                            </label>
+                            <input
+                                type="range"
+                                id="imageStepsSlider"
+                                class="slider"
+                                min="1"
+                                max="4"
+                                step="1"
+                                value="2"
                             >
                         </div>
                     </section>
@@ -562,10 +623,17 @@
                 <span class="setup-meta">Granite Embedding · finds text in your documents</span>
                 <progress max="1" value="0" aria-label="Search model download"></progress>
             </li>
-            <li class="setup-later">
-                <span class="setup-name">Voice model</span>
-                <span class="setup-size" data-voice-size>326 MB</span>
-                <span class="setup-meta">Kokoro 82M · downloads later, on your first Play</span>
+            <li class="setup-later" data-model="tts">
+                <label class="setup-pick"><input type="checkbox" data-opt="tts"> <span class="setup-name">Voice model</span></label>
+                <span class="setup-size" data-size>326 MB</span>
+                <span class="setup-meta">Kokoro 82M · reads replies aloud. Optional: if you skip it, it downloads on your first Play.</span>
+                <progress max="1" value="0" aria-label="Voice model download"></progress>
+            </li>
+            <li class="setup-later" data-model="image">
+                <label class="setup-pick"><input type="checkbox" data-opt="image"> <span class="setup-name">Image model</span></label>
+                <span class="setup-size" data-size>2.5 GB</span>
+                <span class="setup-meta">SD-Turbo · makes pictures. Optional: if you skip it, it downloads on your first image.</span>
+                <progress max="1" value="0" aria-label="Image model download"></progress>
             </li>
         </ul>
         <p class="setup-status" role="status"></p>

@@ -14,7 +14,7 @@ People who want an AI assistant without sending their words or documents to a se
 
 ## Product Purpose
 
-LLM on Web runs a language model, an embedding model and a text-to-speech model entirely in the browser. It offers chat, document Q&A through retrieval (RAG) and speech playback, all processed locally. Success: the models load, the reply streams, and nothing the user types or uploads leaves the device.
+LLM on Web runs a language model, an embedding model and a text-to-speech model entirely in the browser. It offers chat, document Q&A through retrieval (RAG), speech playback and image generation (SD-Turbo, WebGPU only), all processed locally. Success: the models load, the reply streams, and nothing the user types or uploads leaves the device.
 
 ## Positioning
 

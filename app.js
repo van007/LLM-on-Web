@@ -15,6 +15,7 @@ import { processFiles } from './utils/text.js';
 import logger from './utils/logger.js';
 import onboarding from './onboarding/onboarding.js';
 import { openSetup } from './onboarding/setup.js';
+import { imageSupported, imageCached, imageLoaded } from './image/image-engine.js';
 
 class LLMWebApp {
     constructor() {
@@ -27,6 +28,7 @@ class LLMWebApp {
             thinking: true,
             topP: 0.9,
             maxTokens: 4096,
+            imageSteps: 2,
             ragThreshold: 0.2,
             messages: [],
             llmPipeline: null,
@@ -50,6 +52,7 @@ class LLMWebApp {
             chatInput: document.getElementById('chatInput'),
             sendBtn: document.getElementById('sendBtn'),
             wikiBtn: document.getElementById('wikiBtn'),
+            imgBtn: document.getElementById('imgBtn'),
             stopBtn: document.getElementById('stopBtn'),
             tokenCounter: document.getElementById('tokenCounter'),
             timeCounter: document.getElementById('timeCounter'),
@@ -71,6 +74,10 @@ class LLMWebApp {
             topPValue: document.getElementById('topPValue'),
             maxTokensSlider: document.getElementById('maxTokensSlider'),
             maxTokensValue: document.getElementById('maxTokensValue'),
+            imageStepsSlider: document.getElementById('imageStepsSlider'),
+            imageStepsValue: document.getElementById('imageStepsValue'),
+            statusImage: document.getElementById('statusImage'),
+            statusImageSteps: document.getElementById('statusImageSteps'),
             ragThresholdSlider: document.getElementById('ragThresholdSlider'),
             ragThresholdValue: document.getElementById('ragThresholdValue'),
             fileDropZone: document.getElementById('fileDropZone'),
@@ -100,16 +107,25 @@ class LLMWebApp {
         this.elements.chatInput.addEventListener('keydown', (e) => this.handleInputKeydown(e));
         this.elements.chatInput.addEventListener('input', () => this.syncSendBtn());
         this.elements.sendBtn.addEventListener('click', () => this.sendMessage());
-        this.elements.wikiBtn.addEventListener('click', () => {
-            const on = this.elements.wikiBtn.getAttribute('aria-pressed') !== 'true';
-            this.elements.wikiBtn.setAttribute('aria-pressed', String(on));
+        // Wikipedia and Image toggles: one message each, and never both on.
+        const { wikiBtn, imgBtn } = this.elements;
+        const setMode = (btn, on) => {
+            btn.setAttribute('aria-pressed', String(on));
+            if (on) (btn === wikiBtn ? imgBtn : wikiBtn).setAttribute('aria-pressed', 'false');
+        };
+        wikiBtn.addEventListener('click', () => setMode(wikiBtn, wikiBtn.getAttribute('aria-pressed') !== 'true'));
+        imgBtn.addEventListener('click', () => setMode(imgBtn, imgBtn.getAttribute('aria-pressed') !== 'true'));
+        // Image needs WebGPU: without it, hide the button, the image chips and the image settings.
+        this.imageOk = imageSupported();
+        this.imageOk.then((ok) => {
+            if (!ok) document.querySelectorAll('#imgBtn, .quick-prompt[data-image], [data-image-only]').forEach(el => { el.style.display = 'none'; });
         });
-        // Quick prompts: fill the box, turn Wikipedia on; send at once when the model is ready and idle.
+        // Quick prompts: fill the box, turn on Wikipedia or Image; send at once when the model is ready and idle.
         document.getElementById('quickPrompts')?.addEventListener('click', (e) => {
             const btn = e.target.closest('.quick-prompt');
             if (!btn) return;
             this.elements.chatInput.value = btn.dataset.prompt;
-            this.elements.wikiBtn.setAttribute('aria-pressed', 'true'); // chips are Wikipedia questions
+            setMode('image' in btn.dataset ? imgBtn : wikiBtn, true);
             this.adjustInputHeight();
             this.syncSendBtn();
             if (!this.state.isReady || this.state.chatUI?.isGenerating) {
@@ -184,6 +200,12 @@ class LLMWebApp {
         this.elements.maxTokensSlider.addEventListener('input', (e) => {
             this.state.maxTokens = parseInt(e.target.value);
             this.elements.maxTokensValue.textContent = this.state.maxTokens;
+            this.saveSettings();
+        });
+
+        this.elements.imageStepsSlider.addEventListener('input', (e) => {
+            this.state.imageSteps = parseInt(e.target.value);
+            this.elements.imageStepsValue.textContent = this.state.imageSteps;
             this.saveSettings();
         });
 
@@ -382,7 +404,7 @@ class LLMWebApp {
             this.state.isReady = true;
             this.syncSendBtn();
             this.updateStatus('ready', 'Ready');
-            if (setup) { setup.done(); onboarding.init(); }
+            if (setup) { await setup.done(); onboarding.init(); }
 
             const welcomeMessage = this.elements.chatTranscript.querySelector('.welcome-message');
             if (welcomeMessage && this.state.messages.length === 0) {
@@ -505,6 +527,11 @@ class LLMWebApp {
         this.elements.statusTemp.textContent = this.state.temperature.toFixed(1);
         this.elements.statusTopP.textContent = this.state.topP.toFixed(2);
         this.elements.statusMaxTokens.textContent = this.state.maxTokens;
+        this.elements.statusImageSteps.textContent = this.state.imageSteps;
+        this.elements.statusImage.textContent = !(await this.imageOk) ? 'Needs WebGPU'
+            : imageLoaded ? 'SD-Turbo · loaded'
+            : (await imageCached()) ? 'SD-Turbo · downloaded'
+            : 'SD-Turbo · downloads on first image';
 
         // Update RAG status
 
@@ -533,13 +560,16 @@ class LLMWebApp {
         this.adjustInputHeight();
         this.syncSendBtn();
 
-        this.updateStatus('generating', 'Generating...');
+        const making = this.elements.imgBtn.getAttribute('aria-pressed') === 'true';
+        this.updateStatus('generating', making ? 'Making image...' : 'Generating...');
 
         try {
             // Use the enhanced chat UI with RAG support
             const useWikipedia = this.elements.wikiBtn.getAttribute('aria-pressed') === 'true';
+            const useImage = this.elements.imgBtn.getAttribute('aria-pressed') === 'true';
             this.elements.wikiBtn.setAttribute('aria-pressed', 'false'); // one message only
-            await sendChatMessage(input, { useWikipedia });
+            this.elements.imgBtn.setAttribute('aria-pressed', 'false');
+            await sendChatMessage(input, { useWikipedia, useImage });
         } catch (error) {
             logger.error('Generation error:', error);
         } finally {
@@ -830,7 +860,8 @@ class LLMWebApp {
             topP: this.state.topP,
             maxTokens: this.state.maxTokens,
             thinking: this.state.thinking,
-            ragThreshold: this.state.ragThreshold
+            ragThreshold: this.state.ragThreshold,
+            imageSteps: this.state.imageSteps
         };
         localStorage.setItem('llm-web-settings', JSON.stringify(settings));
     }
@@ -840,6 +871,8 @@ class LLMWebApp {
         if (stored) {
             const settings = JSON.parse(stored);
             if (settings.maxTokens === 256 || settings.maxTokens === 2048) settings.maxTokens = 4096; // old defaults run out while thinking. ponytail: also resets a hand-picked 2048; add a settings version if that matters
+            delete settings.imageGuidance; // SD-Turbo has no guidance
+            if (!(settings.imageSteps <= 4)) settings.imageSteps = 2; // old Chitra Tiny values (10-100)
             Object.assign(this.state, settings);
 
             this.elements.backendSelect.value = this.state.backend;
@@ -850,6 +883,7 @@ class LLMWebApp {
             this.elements.topPValue.textContent = this.state.topP;
             this.elements.maxTokensSlider.value = this.state.maxTokens;
             this.elements.maxTokensValue.textContent = this.state.maxTokens;
+            this.elements.imageStepsSlider.value = this.elements.imageStepsValue.textContent = this.state.imageSteps;
             if (this.elements.ragThresholdSlider) {
                 this.elements.ragThresholdSlider.value = this.state.ragThreshold || 0.2;
                 this.elements.ragThresholdValue.textContent = this.state.ragThreshold || 0.2;
