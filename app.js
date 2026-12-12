@@ -53,6 +53,11 @@ class LLMWebApp {
             sidebar: document.getElementById('sidebar'),
             sidebarToggle: document.getElementById('sidebarToggle'),
             settingsBtn: document.getElementById('settingsBtn'),
+            historyBtn: document.getElementById('historyBtn'),
+            historyPanel: document.getElementById('historyPanel'),
+            historyClose: document.getElementById('historyClose'),
+            historyList: document.getElementById('historyList'),
+            newChatBtn: document.getElementById('newChatBtn'),
             backendSelect: document.getElementById('backendSelect'),
             llmModelSelect: document.getElementById('llmModelSelect'),
             ttsModelSelect: document.getElementById('ttsModelSelect'),
@@ -94,10 +99,26 @@ class LLMWebApp {
     bindEvents() {
         this.elements.chatInput.addEventListener('keydown', (e) => this.handleInputKeydown(e));
         this.elements.sendBtn.addEventListener('click', () => this.sendMessage());
+        // Quick prompts: fill the box; send at once when the model is ready and idle.
+        document.getElementById('quickPrompts')?.addEventListener('click', (e) => {
+            const btn = e.target.closest('.quick-prompt');
+            if (!btn) return;
+            this.elements.chatInput.value = btn.dataset.prompt;
+            this.adjustInputHeight();
+            if (this.elements.sendBtn.disabled || this.state.chatUI?.isGenerating) {
+                this.elements.chatInput.focus();
+            } else {
+                this.sendMessage();
+            }
+        });
         this.elements.stopBtn.addEventListener('click', () => this.stopGeneration());
 
         this.elements.sidebarToggle.addEventListener('click', () => this.toggleSidebar());
         this.elements.settingsBtn.addEventListener('click', () => this.toggleSidebar());
+        this.elements.historyBtn.addEventListener('click', () => this.toggleHistory());
+        this.elements.historyClose.addEventListener('click', () => this.toggleHistory(false));
+        this.elements.newChatBtn.addEventListener('click', () => this.openChat(null));
+        document.addEventListener('chats-changed', () => this.renderHistory());
 
         // Status pill click handler
         this.elements.statusPill.addEventListener('click', () => this.toggleStatusDetails());
@@ -235,6 +256,65 @@ class LLMWebApp {
         this.elements.settingsBtn.setAttribute('aria-expanded', isOpen);
     }
 
+    toggleHistory(open) {
+        const isOpen = this.elements.historyPanel.classList.toggle('open', open);
+        this.elements.historyBtn.setAttribute('aria-expanded', isOpen);
+        if (isOpen) this.renderHistory();
+    }
+
+    async renderHistory() {
+        const chatUI = this.state.chatUI;
+        const list = this.elements.historyList;
+        if (!chatUI) return;
+        const sessions = await chatUI.listSessions();
+        if (!sessions.length) {
+            list.innerHTML = '<li class="history-empty">No chats yet. Your chats stay on this device.</li>';
+            return;
+        }
+        const fmt = (t) => new Date(t).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+        const stamp = (label, t) => {
+            const el = document.createElement('time');
+            el.dateTime = new Date(t).toISOString();
+            el.textContent = `${label} ${fmt(t)}`;
+            return el;
+        };
+        list.replaceChildren(...sessions.map((s) => {
+            const li = document.createElement('li');
+            li.className = 'history-row';
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'history-item';
+            if (s.id === chatUI.currentSessionId) btn.setAttribute('aria-current', 'true');
+            const title = document.createElement('span');
+            title.className = 'history-title';
+            title.textContent = s.title || 'Untitled chat';
+            const meta = document.createElement('span');
+            meta.className = 'history-meta';
+            meta.append(stamp('Created', s.created), stamp('Updated', s.updated));
+            btn.append(title, meta);
+            btn.addEventListener('click', () => this.openChat(s.id));
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'history-delete';
+            del.setAttribute('aria-label', `Delete chat: ${title.textContent}`);
+            del.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>';
+            del.addEventListener('click', () => chatUI.deleteSession(s.id));
+            li.append(btn, del);
+            return li;
+        }));
+    }
+
+    // null = start a new chat (back to the landing)
+    async openChat(sessionId) {
+        const chatUI = this.state.chatUI;
+        if (!chatUI) return;
+        const ok = sessionId ? await chatUI.switchSession(sessionId) : await chatUI.newSession();
+        if (!ok) return;
+        this.renderHistory();
+        if (window.innerWidth <= 768) this.toggleHistory(false);
+        this.elements.chatInput.focus();
+    }
+
     handleInputKeydown(e) {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
@@ -266,6 +346,10 @@ class LLMWebApp {
                 }
             });
 
+            // Chat UI first: saved chats can be read while the models load
+            this.state.chatUI = await initializeChatUI(this.elements);
+            this.renderHistory();
+
             const llmModel = this.elements.llmModelSelect.value;
             const embeddingModel = this.elements.embeddingModelSelect.value;
 
@@ -274,8 +358,6 @@ class LLMWebApp {
             // Initialize embedder with the loaded pipeline
             await initializeEmbedder(embeddingModel, { device: backend });
 
-            // Initialize chat UI
-            this.state.chatUI = await initializeChatUI(this.elements);
 
             // Set initial RAG state in chat UI
             if (this.state.chatUI) {

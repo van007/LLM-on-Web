@@ -719,3 +719,132 @@ select.form-control {
 @media (max-width: 768px) {
     .sidebar-footer { padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* ---- Chats panel: the settings card mirrored on the left ---- */
+.history-panel {
+    left: var(--sb-inset);
+    right: auto;
+    width: 300px;
+    transform: translateX(-24px);
+}
+
+.history-new {
+    padding: 0 16px 8px 24px;
+}
+
+.history-new .btn {
+    width: 100%;
+}
+
+.history-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.history-row {
+    position: relative;
+}
+
+.history-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    padding: 10px 44px 10px 12px;
+    border: none;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--text-sm);
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-out);
+}
+
+.history-row:hover .history-item {
+    background: var(--surface-sunk);
+}
+
+.history-item[aria-current="true"],
+.history-row:hover .history-item[aria-current="true"] {
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+}
+
+.history-item[aria-current="true"] .history-title {
+    font-weight: 500;
+}
+
+.history-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.history-meta {
+    display: flex;
+    flex-direction: column;
+    font-size: var(--text-xs);
+    color: var(--ink-secondary);
+}
+
+/* Delete: shown on row hover/focus; always shown on touch screens. */
+.history-delete {
+    position: absolute;
+    top: 8px;
+    right: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--ink-secondary);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-out), background var(--dur-fast) var(--ease-out);
+}
+
+.history-row:hover .history-delete,
+.history-row:focus-within .history-delete {
+    opacity: 1;
+}
+
+.history-delete:hover {
+    color: var(--danger-ink);
+    background: color-mix(in srgb, var(--danger) 12%, transparent);
+}
+
+@media (hover: none) {
+    .history-delete { opacity: 1; }
+}
+
+.history-empty {
+    padding: 12px;
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+}
+
+.history-btn[aria-expanded="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+@media (max-width: 768px) {
+    .history-panel {
+        width: auto;
+        transform: translateY(32px);
+    }
+    .history-new {
+        padding: 0 12px 8px 20px;
+    }
+}

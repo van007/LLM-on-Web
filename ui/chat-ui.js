@@ -27,6 +27,9 @@ class ChatUI {
             { name: 'timestamp', keyPath: 'timestamp' }
         ]);
 
+        // Keep the landing so "New chat" and session switches can bring it back
+        this.welcomeTemplate = this.elements.chatTranscript.querySelector('.welcome-message')?.cloneNode(true);
+
         // Start new session or restore last
         await this.initSession();
 
@@ -49,16 +52,66 @@ class ChatUI {
         // to avoid duplicate event listeners
     }
 
+    // Every visit opens on the landing; old chats live in the chats panel.
     async initSession() {
-        // Get or create session ID
-        const storedSession = localStorage.getItem('llm-web-current-session');
-        if (storedSession) {
-            this.currentSessionId = storedSession;
-            await this.restoreSession(storedSession);
-        } else {
-            this.currentSessionId = this.generateSessionId();
-            localStorage.setItem('llm-web-current-session', this.currentSessionId);
+        this.currentSessionId = this.generateSessionId();
+    }
+
+    showWelcome() {
+        this.elements.chatTranscript.replaceChildren();
+        if (this.welcomeTemplate) {
+            const welcome = this.welcomeTemplate.cloneNode(true);
+            welcome.querySelector('.loading-status')?.remove();
+            this.elements.chatTranscript.appendChild(welcome);
         }
+    }
+
+    // One entry per session: title = first user message, newest first.
+    async listSessions() {
+        const sessions = new Map();
+        for (const msg of await this.chatStore.getAll()) {
+            const s = sessions.get(msg.sessionId) || { id: msg.sessionId, title: '', first: Infinity, created: Infinity, updated: 0 };
+            s.created = Math.min(s.created, msg.timestamp);
+            if (msg.role === 'user' && msg.timestamp < s.first) {
+                s.first = msg.timestamp;
+                s.title = msg.content;
+            }
+            s.updated = Math.max(s.updated, msg.timestamp);
+            sessions.set(msg.sessionId, s);
+        }
+        return [...sessions.values()].sort((a, b) => b.updated - a.updated);
+    }
+
+    async switchSession(sessionId) {
+        if (this.isGenerating) return false;
+        stopAllTTS();
+        this.currentSessionId = sessionId;
+        this.showWelcome();
+        await this.restoreSession(sessionId);
+        return true;
+    }
+
+    async deleteSession(sessionId) {
+        const ok = await this.showConfirm('Delete this chat? This cannot be undone.', 'Delete chat', {
+            type: 'danger', confirmText: 'Delete', cancelText: 'Cancel'
+        });
+        if (!ok) return false;
+        if (sessionId === this.currentSessionId) {
+            if (this.isGenerating) return false;
+            stopAllTTS();
+            this.currentSessionId = this.generateSessionId();
+            this.showWelcome();
+        }
+        const messages = await this.chatStore.getAll();
+        for (const msg of messages.filter(m => m.sessionId === sessionId)) {
+            await this.chatStore.delete(msg.id);
+        }
+        document.dispatchEvent(new Event('chats-changed'));
+        return true;
+    }
+
+    newSession() {
+        return this.switchSession(this.generateSessionId());
     }
 
     generateSessionId() {
@@ -365,7 +418,7 @@ class ChatUI {
             this.elements.stopBtn.style.display = isGenerating ? 'inline-flex' : 'none';
         }
         if (this.elements.timeCounter) {
-            this.elements.timeCounter.style.display = isGenerating ? 'inline' : 'none';
+            this.elements.timeCounter.style.display = isGenerating ? 'inline-flex' : 'none';
         }
     }
 
@@ -401,6 +454,7 @@ class ChatUI {
         };
 
         await this.chatStore.put(message);
+        document.dispatchEvent(new Event('chats-changed'));
         return message;
     }
 
@@ -571,24 +625,11 @@ class ChatUI {
             await this.chatStore.delete(msg.id);
         }
 
-        // Clear UI
-        this.elements.chatTranscript.innerHTML = `
-            <div class="welcome-message">
-                <p class="welcome-eyebrow">100% ON-DEVICE · NO SERVER</p>
-                <h2>Your AI, running <span class="welcome-accent">locally</span>.</h2>
-                <p class="welcome-lede">A private assistant that runs entirely in your browser. No data ever leaves your device.</p>
-                <div class="capability-chips" aria-hidden="true">
-                    <span class="capability-chip">Chat</span>
-                    <span class="capability-chip">RAG</span>
-                    <span class="capability-chip">Speech</span>
-                </div>
-                <p class="loading-status">Ready to chat!</p>
-            </div>
-        `;
+        this.showWelcome();
 
         // Start new session
         this.currentSessionId = this.generateSessionId();
-        localStorage.setItem('llm-web-current-session', this.currentSessionId);
+        document.dispatchEvent(new Event('chats-changed'));
     }
 
     async exportChat() {

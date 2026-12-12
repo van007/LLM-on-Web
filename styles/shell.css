@@ -260,10 +260,13 @@
 @media (min-width: 769px) {
     .app-main {
         --sb-room: calc(var(--sidebar-width) + var(--space) * 4);
-        transition: padding-right var(--dur) var(--ease-out);
+        transition: padding var(--dur) var(--ease-out);
     }
     body:has(#sidebar.open) .app-main {
         padding-right: clamp(0px, calc(var(--sb-room) * 2 + var(--chat-max-width) - 100vw), var(--sb-room));
+    }
+    body:has(#historyPanel.open) .app-main {
+        padding-left: clamp(0px, calc((300px + var(--space) * 4) * 2 + var(--chat-max-width) - 100vw), calc(300px + var(--space) * 4));
     }
 }
 
