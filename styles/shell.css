@@ -254,10 +254,16 @@
     width: 100%;
 }
 
-/* Open sidebar floats on the right: slide the column left so Send/Stop stay reachable. */
+/* Open sidebar floats on the right. Reserve only the room it overlaps, so the
+   chat stays put on wide screens and glides left just enough on narrow ones.
+   Room needed = 2 * panel + chat - viewport, capped at one panel width. */
 @media (min-width: 769px) {
-    body:has(#sidebar.open) .chat-container {
-        margin-right: calc(var(--sidebar-width) + var(--space) * 4);
+    .app-main {
+        --sb-room: calc(var(--sidebar-width) + var(--space) * 4);
+        transition: padding-right var(--dur) var(--ease-out);
+    }
+    body:has(#sidebar.open) .app-main {
+        padding-right: clamp(0px, calc(var(--sb-room) * 2 + var(--chat-max-width) - 100vw), var(--sb-room));
     }
 }
 

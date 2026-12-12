@@ -250,6 +250,8 @@
                             </select>
                         </div>
 
+                        <details class="settings-more">
+                            <summary>Speech and search models</summary>
                         <div class="form-group">
                             <label for="ttsModelSelect">
                                 <span class="label-with-info">
@@ -279,6 +281,7 @@
                                 <option value="Xenova/all-MiniLM-L6-v2">all-MiniLM-L6-v2 (384 dims)</option>
                             </select>
                         </div>
+                        </details>
                     </section>
 
                     <section class="settings-section">
@@ -287,7 +290,7 @@
                         <div class="form-group">
                             <label for="temperatureSlider">
                                 <span class="label-with-info">
-                                    Temperature: <span id="temperatureValue">1.0</span>
+                                    Temperature <span id="temperatureValue">1.0</span>
                                     <span class="info-icon" tabindex="0" aria-label="Temperature information">
                                         i
                                         <span class="tooltip">Controls randomness in responses. Lower values (0.0-0.7) make output more focused and deterministic. Higher values (1.0-2.0) make it more creative and varied.</span>
@@ -303,12 +306,17 @@
                                 step="0.1"
                                 value="1.0"
                             >
+                            <div class="presets" role="group" aria-label="Temperature presets">
+                                <button type="button" class="preset" data-temp="0.3" aria-pressed="false">Precise</button>
+                                <button type="button" class="preset" data-temp="0.7" aria-pressed="false">Balanced</button>
+                                <button type="button" class="preset" data-temp="1.2" aria-pressed="false">Creative</button>
+                            </div>
                         </div>
 
                         <div class="form-group">
                             <label for="topPSlider">
                                 <span class="label-with-info">
-                                    Top-p: <span id="topPValue">0.9</span>
+                                    Top-p <span id="topPValue">0.9</span>
                                     <span class="info-icon" tabindex="0" aria-label="Top-p information">
                                         i
                                         <span class="tooltip">Nucleus sampling threshold. Considers only tokens whose cumulative probability is below this value. Lower values (0.1-0.5) are more focused, higher values (0.9-1.0) allow more variety.</span>
@@ -329,7 +337,7 @@
                         <div class="form-group">
                             <label for="maxTokensSlider">
                                 <span class="label-with-info">
-                                    Max Tokens: <span id="maxTokensValue">256</span>
+                                    Max Tokens <span id="maxTokensValue">256</span>
                                     <span class="info-icon" tabindex="0" aria-label="Max Tokens information">
                                         i
                                         <span class="tooltip">Maximum length of the generated response. One token ≈ 0.75 words. Higher values allow longer responses but take more time to generate.</span>
@@ -376,7 +384,7 @@
                         <div class="form-group" id="ragThresholdContainer" style="display: block;">
                             <label for="ragThresholdSlider">
                                 <span class="label-with-info">
-                                    Similarity Threshold: <span id="ragThresholdValue">0.2</span>
+                                    Similarity Threshold <span id="ragThresholdValue">0.2</span>
                                     <span class="info-icon" tabindex="0" aria-label="Similarity Threshold information">
                                         i
                                         <span class="tooltip">Controls how similar document chunks must be to your query to be included. Lower values (0.1-0.3) include more results, higher values (0.4-0.6) only include very relevant content.</span>
@@ -467,8 +475,10 @@
                         </div>
                     </section>
 
-                    <section class="settings-section">
-                        <h3>Actions</h3>
+                </div>
+
+                <section class="sidebar-footer" aria-labelledby="actionsHeading">
+                        <h3 id="actionsHeading" class="visually-hidden">Actions</h3>
 
                         <div class="action-buttons">
                             <button id="clearChatBtn" class="btn btn-secondary">Clear Chat</button>
@@ -476,8 +486,7 @@
                             <button id="warmupBtn" class="btn btn-secondary">Warm Up Model</button>
                             <button id="clearCacheBtn" class="btn btn-danger">Clear Model Cache</button>
                         </div>
-                    </section>
-                </div>
+                </section>
             </aside>
         </main>
     </div>

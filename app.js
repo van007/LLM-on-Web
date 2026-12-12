@@ -128,7 +128,15 @@ class LLMWebApp {
         this.elements.temperatureSlider.addEventListener('input', (e) => {
             this.state.temperature = parseFloat(e.target.value);
             this.elements.temperatureValue.textContent = this.state.temperature;
+            this.syncTempPresets();
             this.saveSettings();
+        });
+
+        document.querySelectorAll('.preset[data-temp]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                this.elements.temperatureSlider.value = btn.dataset.temp;
+                this.elements.temperatureSlider.dispatchEvent(new Event('input'));
+            });
         });
 
         this.elements.topPSlider.addEventListener('input', (e) => {
@@ -708,6 +716,12 @@ class LLMWebApp {
         }
     }
 
+    syncTempPresets() {
+        document.querySelectorAll('.preset[data-temp]').forEach((btn) => {
+            btn.setAttribute('aria-pressed', String(parseFloat(btn.dataset.temp) === this.state.temperature));
+        });
+    }
+
     saveSettings() {
         const settings = {
             backend: this.state.backend,
@@ -729,6 +743,7 @@ class LLMWebApp {
             this.elements.backendSelect.value = this.state.backend;
             this.elements.temperatureSlider.value = this.state.temperature;
             this.elements.temperatureValue.textContent = this.state.temperature;
+            this.syncTempPresets();
             this.elements.topPSlider.value = this.state.topP;
             this.elements.topPValue.textContent = this.state.topP;
             this.elements.maxTokensSlider.value = this.state.maxTokens;

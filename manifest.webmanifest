@@ -1,5 +1,5 @@
 {
-    "version": "0.5.2",
+    "version": "0.5.4",
     "name": "LLM on Web - Local AI Assistant",
     "short_name": "LLM on Web",
     "description": "A private AI assistant that runs entirely in your browser using local language models",
