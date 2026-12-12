@@ -101,11 +101,12 @@ class LLMWebApp {
             const on = this.elements.wikiBtn.getAttribute('aria-pressed') !== 'true';
             this.elements.wikiBtn.setAttribute('aria-pressed', String(on));
         });
-        // Quick prompts: fill the box; send at once when the model is ready and idle.
+        // Quick prompts: fill the box, turn Wikipedia on; send at once when the model is ready and idle.
         document.getElementById('quickPrompts')?.addEventListener('click', (e) => {
             const btn = e.target.closest('.quick-prompt');
             if (!btn) return;
             this.elements.chatInput.value = btn.dataset.prompt;
+            this.elements.wikiBtn.setAttribute('aria-pressed', 'true'); // chips are Wikipedia questions
             this.adjustInputHeight();
             if (this.elements.sendBtn.disabled || this.state.chatUI?.isGenerating) {
                 this.elements.chatInput.focus();
