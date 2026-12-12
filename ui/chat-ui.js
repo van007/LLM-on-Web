@@ -490,6 +490,13 @@ class ChatUI {
         // Links
         html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
 
+        // Headings (# to ######, shown as h1-h4); skip code blocks, eat the newline so no extra <br>
+        html = html.replace(/(<pre>[\s\S]*?<\/pre>)|^(#{1,6})[ \t]+(.+?)[ \t#]*(?:\n|$)/gm, (m, pre, hashes, title) => {
+            if (pre) return pre;
+            const level = Math.min(hashes.length, 4);
+            return `<h${level}>${title}</h${level}>`;
+        });
+
         // Line breaks
         html = html.replace(/\n/g, '<br>');
 

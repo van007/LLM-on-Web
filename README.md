@@ -1,284 +1,205 @@
 <div align="center">
-  <img src="assets/icons/icon.svg" alt="LLM on Web Logo" width="128" height="128">
+  <img src="assets/icons/icon.svg" alt="LLM on Web logo: a green speech bubble with a little sprout" width="112" height="112">
   <h1>LLM on Web</h1>
+  <p><strong>Your own AI helper that lives inside your web browser.</strong></p>
+  <p>No account. No server. Your words stay on your computer.</p>
   <p>
-    <strong>Run AI models directly in your browser - no server required!</strong>
-  </p>
-  <p>
-    <strong>Version 0.4.1</strong>
-  </p>
-  <p>
-    A Progressive Web App featuring a chat interface with RAG (Retrieval Augmented Generation) capabilities for document-based Q&A.
-  </p>
-  <p>
-    <img src="https://img.shields.io/badge/Privacy-100%25%20Local-green?style=for-the-badge" alt="Privacy">
-    <img src="https://img.shields.io/badge/WebGPU-Accelerated-blue?style=for-the-badge" alt="WebGPU">
-    <img src="https://img.shields.io/badge/PWA-Installable-orange?style=for-the-badge" alt="PWA">
-    <img src="https://img.shields.io/badge/License-MPL%202.0-brightgreen?style=for-the-badge" alt="License">
-  </p>
-  <p>
-    📖 <strong><a href="docs/USER_GUIDE.md">Read the User Guide</a></strong> — a full walkthrough with screenshots.
+    <img src="https://img.shields.io/badge/Privacy-100%25%20on%20your%20device-2f6b4f?style=for-the-badge" alt="Privacy: 100% on your device">
+    <img src="https://img.shields.io/badge/Works-Offline-2f6b4f?style=for-the-badge" alt="Works offline">
+    <img src="https://img.shields.io/badge/License-MPL%202.0-2f6b4f?style=for-the-badge" alt="License MPL 2.0">
   </p>
 </div>
 
----
-
-## 📸 Screenshots
-
-<div align="center">
-  <img src="docs/images/home.png" alt="Home screen" width="49%">
-  <img src="docs/images/chat.png" alt="Chat exchange" width="49%">
-  <br>
-  <img src="docs/images/rag.png" alt="RAG document settings" width="49%">
-  <img src="docs/images/dark.png" alt="Dark theme" width="49%">
-</div>
-
-<p align="center"><em>See the <a href="docs/USER_GUIDE.md">User Guide</a> for a guided tour of every feature.</em></p>
+<p align="center">
+  <img src="assets/og-image.jpg" alt="LLM on Web banner: green hills in the mist" width="100%">
+</p>
 
 ---
 
-## 🚀 Features
+## 🌱 What is it?
 
-- **100% Browser-Based**: All processing happens locally in your browser
-- **Privacy-First**: Your data never leaves your device
-- **RAG Support**: Upload documents for context-aware responses
-- **WebGPU Acceleration**: Fast inference with WebGPU, falls back to WASM
-- **Text-to-Speech**: High-quality speech synthesis with streaming support (Kokoro-82M)
-- **Image Generation**: Turn on **Image** in the composer and your message becomes a 512×512 picture (SD-Turbo, WebGPU only). Steps (1–4) are in Settings.
-- **Offline Capable**: Works offline once models are cached
-- **PWA**: Install as a native app on any platform
-- **Multiple File Formats**: Supports TXT, MD, PDF, HTML, JSON, and code files
-- **Document Management**: View, delete individual documents or clear all at once
-- **Download Messages**: Save individual assistant messages as markdown files
-- **Download Audio**: Save generated TTS audio as WAV files
-- **System Status**: Click status indicator to view models, parameters, and document stats
-- **Onboarding Tour**: Guided, interactive walkthrough for first-time users with contextual coachmarks
-- **Help Menu**: Header help menu with a Settings deep-dive and quick access to the tour
-- **Self-Hosted Fonts**: Geist and Geist Mono typography bundled for offline use
+Most AI chat apps send your messages to a big computer far away.
+**LLM on Web is different.** The AI runs right on *your* computer, inside your browser.
 
-## 🎯 Quick Start
+Think of it like this: other apps phone a friend for the answer. This app *is* the friend, and it sits next to you.
 
-### Option 1: Python HTTP Server (Recommended)
+That means:
+- 🔒 **It is private.** Nobody else sees what you type.
+- ✈️ **It works offline.** After the first download, you can use it with no internet.
+- 💸 **It is free.** There is nothing to sign up for.
+
+---
+
+## 📸 What it looks like
+
+<p align="center">
+  <img src="assets/screenshots/home.jpg" alt="The start screen: a sprout on green hills, quick idea buttons, and a message box" width="100%">
+  <br><em>The start screen. Tap a quick idea or type your own question.</em>
+</p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="assets/screenshots/wikipedia.jpg" alt="The AI answers 'What caused the Great Emu War?' after a Wikipedia search"></td>
+    <td width="50%"><img src="assets/screenshots/image.jpg" alt="The AI made an oil painting of a lighthouse on a cliff at sunset"></td>
+  </tr>
+  <tr>
+    <td align="center"><em>📚 It looked up the Great Emu War on Wikipedia.</em></td>
+    <td align="center"><em>🎨 It painted a lighthouse at sunset.</em></td>
+  </tr>
+  <tr>
+    <td><img src="assets/screenshots/settings.jpg" alt="The Settings panel with model, temperature, Thinking and Max Tokens"></td>
+    <td><img src="assets/screenshots/dark.jpg" alt="Dark mode with the Chats list open on the left"></td>
+  </tr>
+  <tr>
+    <td align="center"><em>⚙️ Settings: change how the AI talks.</em></td>
+    <td align="center"><em>🌙 Dark mode, with your old chats on the left.</em></td>
+  </tr>
+</table>
+
+---
+
+## ✨ What can it do?
+
+| | Feature | What it means |
+|---|---|---|
+| 💬 | **Chat** | Ask questions. Get answers. Like texting a smart friend. |
+| 🤔 | **Thinking** | Turn it on and the AI "thinks out loud" first. You can peek at its thoughts. |
+| 📄 | **Read your files** | Drop in a file (like a PDF or a text file). Ask questions about it. |
+| 📚 | **Wikipedia** | Press the **W** button. The AI looks up facts on Wikipedia before it answers. |
+| 🎨 | **Make pictures** | Press **Image** and type an idea, like *"a cat in space"*. You get a picture! |
+| 🔊 | **Read out loud** | Press play on an answer. The AI reads it to you in a real-sounding voice. |
+| 💾 | **Save stuff** | Download an answer as text, or the voice as a sound file. |
+| 🗂️ | **Old chats** | Your past chats are saved, so you can go back to them. |
+| ⚡ | **Quick ideas** | Not sure what to ask? Tap a ready-made question to start. |
+| 🌙 | **Dark mode** | Switch to a dark screen for night time. |
+| 📱 | **Install it** | Add it to your computer or phone like a normal app. |
+| 🧭 | **Guided tour** | A short tour shows you where every button is. |
+
+---
+
+## 🚀 How to start
+
+### The easy way (Python)
+
+You need [Python 3](https://www.python.org/) on your computer.
+Open a terminal and type:
+
 ```bash
-# Clone the repository
-git clone https://github.com/yourusername/LLM-on-Web.git
+git clone https://github.com/van007/LLM-on-Web.git
 cd LLM-on-Web
-
-# Start local server with Python 3
 python3 -m http.server 8080
-
-# Open in browser
-# Navigate to http://localhost:8080
 ```
 
-### Option 2: Deploy to Vercel
+Then open **http://localhost:8080** in Chrome or Edge.
+
+### The Docker way
+
+If you have [Docker](https://www.docker.com/), type:
+
 ```bash
-# Install Vercel CLI
-npm i -g vercel
-
-# Deploy
-vercel
-
-# Or for development
-vercel dev
+docker compose up --build
 ```
 
-### Option 3: Deploy to Netlify
-```bash
-# Drag and drop the folder to Netlify
-# Or use Netlify CLI
-netlify deploy
+Then open **http://localhost:8080**.
+
+### The first time you open it
+
+The app asks you which AI "brains" to download. This happens **only once**.
+
+| Brain | What it does | Size |
+|---|---|---|
+| Chat brain | Talks to you | 668 MB |
+| Search brain | Finds the right parts of your files | 55 MB |
+| Voice brain *(you can skip it)* | Reads answers out loud | 326 MB |
+| Picture brain *(you can skip it)* | Makes pictures | 2.5 GB |
+
+> 💡 **Tip:** That is a big download. Use Wi-Fi, not phone data.
+
+---
+
+## 🖥️ What computer do I need?
+
+- A newer browser: **Chrome** or **Edge** work best. Safari and Firefox work too.
+- **WebGPU** makes it fast. (WebGPU = a way for the browser to use your graphics card.) Most new computers have it.
+- No WebGPU? The app still works. It is just slower.
+- **Pictures need WebGPU.** No WebGPU means no pictures.
+
+---
+
+## 🛟 Help! Something is wrong
+
+| Problem | Try this |
+|---|---|
+| It will not load | Check your internet for the first download. Then reload the page. |
+| It is slow | Close other tabs. Use Chrome or Edge. Lower "Max Tokens" in Settings. |
+| A PDF file does not work | Some PDFs are only pictures of text. Copy the text out and paste it in. |
+| No **Image** button | Your browser has no WebGPU. Try Chrome on a newer computer. |
+
+---
+
+## 🛠️ For grown-up developers
+
+<details>
+<summary>Click to see how it is built</summary>
+
+### Tech
+- Plain JavaScript (ES modules). No build step. No `package.json`.
+- Libraries come from a CDN: [Transformers.js](https://github.com/huggingface/transformers.js) 4.3.2, [kokoro-js](https://github.com/hexgrad/kokoro) 1.2.1, [PDF.js](https://mozilla.github.io/pdf.js/) 6.5.438, onnxruntime-web (for images).
+- Needs COOP/COEP headers (see `_headers`, `vercel.json`, `nginx.conf`).
+
+### Models
+| Job | Model |
+|---|---|
+| Chat | [onnx-community/Qwen3.5-0.8B-ONNX](https://huggingface.co/onnx-community/Qwen3.5-0.8B-ONNX) |
+| Embeddings | [onnx-community/granite-embedding-small-english-r2-ONNX](https://huggingface.co/onnx-community/granite-embedding-small-english-r2-ONNX) (384 dims) |
+| Voice | [onnx-community/Kokoro-82M-v1.0-ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) |
+| Pictures | [schmuell/sd-turbo-ort-web](https://huggingface.co/schmuell/sd-turbo-ort-web) (SD-Turbo, 512×512). License: Stability AI Non-Commercial Research Community License |
+
+### Folders
+```
+app.js          Main app: loads models, wires up the buttons
+index.html      The page
+styles/         CSS
+sw.js           Service worker (offline support)
+llm/            Chat model loading and text generation
+embeddings/     Turns text into vectors, stores them in IndexedDB
+rag/            Finds file parts for a question; Wikipedia search
+tts/            Text-to-speech and audio playback
+image/          Picture generation (runs in a Web Worker)
+onboarding/     First-run setup window and guided tour
+ui/             Chat screen and saved chats
+utils/          File reading, text chunking, IndexedDB helpers
+assets/         Logo, fonts, backgrounds, screenshots
 ```
 
-## 📱 Installation as PWA
+### Deploy
+- **Vercel:** `vercel`
+- **Netlify:** `netlify deploy`
+- **Docker:** `docker compose up --build`
 
-1. Open the app in Chrome, Edge, or Safari
-2. Click the install button in the address bar
-3. Or use browser menu: "Install LLM on Web"
+### Privacy
+- No analytics. No tracking.
+- Network calls: model downloads (Hugging Face and CDNs), and Wikipedia only when you turn on **W**.
 
-## 🧠 Models
+### More help
+See the [User Guide](docs/USER_GUIDE.md).
 
-### Default Models
-- **Text Generation**: Qwen2.5-0.5B-Instruct (500M parameters)
-- **Embeddings**: all-MiniLM-L6-v2 (384 dimensions)
-- **Text-to-Speech**: Kokoro-82M (82M parameters)
-- **Image Generation**: SD-Turbo ([schmuell/sd-turbo-ort-web](https://huggingface.co/schmuell/sd-turbo-ort-web), fp16 ONNX of [stabilityai/sd-turbo](https://huggingface.co/stabilityai/sd-turbo)), run with onnxruntime-web on WebGPU in a worker. License: Stability AI Non-Commercial Research Community License
+</details>
 
-Models are automatically downloaded and cached on first use (~200-500MB for LLM/embeddings, ~330MB for TTS, ~2.5GB for the image model on your first image).
+---
 
-## 📚 Using RAG (Retrieval Augmented Generation)
+## 🤝 Want to help?
 
-1. **Enable RAG**: Toggle "Enable RAG" in the settings panel
-2. **Upload Documents**: Drag & drop files onto the upload zone
-3. **Ask Questions**: The AI will use your documents as context
-
-### Supported File Types
-- Text files (.txt)
-- Markdown (.md)
-- PDF documents (.pdf)
-- HTML files (.html)
-- JSON data (.json)
-- Code files (.js, .py, etc.)
-
-### Example Questions After Uploading Documents
-- "What does this document say about X?"
-- "Summarize the main points"
-- "Explain the code in this file"
-
-## 🔊 Text-to-Speech (TTS)
-
-The app includes high-quality text-to-speech functionality powered by Kokoro-82M model with advanced streaming support:
-
-### How to Use TTS
-1. **Automatic Integration**: Play buttons appear on all assistant messages
-2. **Click to Play**: Click the play button to generate and play speech
-3. **Playback Controls**: Click again to pause/resume playback
-4. **Progress Indicator**: Visual progress bar shows playback position
-5. **Streaming Indicator**: Shows "(streaming...)" for longer messages being generated
-6. **Download Message**: Click the download icon to save the message as a markdown file
-7. **Download Audio**: After TTS generation, click the audio download icon to save as WAV
-
-### TTS Features
-- **WebGPU Accelerated**: Uses WebGPU for fast audio generation (falls back to WASM)
-- **Streaming Generation**: Messages >100 tokens (~400 characters) use real-time streaming
-  - Audio starts playing immediately while rest generates
-  - Lower latency to first audio
-  - Memory-efficient processing
-  - Visual streaming indicator during generation
-- **Smart Text Processing**: Automatically strips markdown formatting before speech
-  - Converts markdown to plain text via DOM extraction — only recognized syntax is removed
-  - Preserves underscores in identifiers and asterisks in math expressions
-  - Normalizes whitespace to prevent truncation issues
-- **Offline Capable**: Works offline once the TTS model is cached
-- **High Quality**: Natural-sounding speech synthesis with Kokoro-82M
-- **Smart Mode Selection**: Automatically chooses between direct and streaming generation
-- **Download Audio**: Save generated audio as WAV files for offline listening
-
-## ⚙️ Configuration
-
-### Settings Panel
-- **Temperature**: Controls response creativity (0.0 = focused, 1.0 = creative)
-- **Max Tokens**: Maximum response length (32-512 tokens)
-- **Top-P**: Nucleus sampling parameter
-- **Enable RAG**: Toggle document-based responses
-
-### Advanced Settings
-Edit `app.js` to change:
-- Default models
-- Chunk size for document processing
-- Number of retrieved contexts
-- System prompts
-
-## 🏗️ Architecture
-
-```
-LLM-on-Web/
-├── app.js                 # Main application controller
-├── index.html            # UI structure
-├── styles/              # CSS: tokens, base, then one file per area
-├── manifest.webmanifest # PWA configuration
-├── sw.js               # Service worker for offline
-├── llm/               # Language model components
-│   ├── loader.js      # Model loading & caching
-│   └── chat-engine.js # Text generation & streaming
-├── embeddings/        # Vector embedding system
-│   ├── embedder.js    # Embedding generation
-│   └── store.js       # Vector storage (IndexedDB)
-├── rag/              # RAG pipeline
-│   └── rag.js        # Document retrieval & context
-├── tts/              # Text-to-Speech system
-│   ├── tts-engine.js # TTS model & streaming generation
-│   ├── audio-player.js # Audio playback & streaming queue
-│   └── tts-ui.js    # TTS UI components & streaming UI
-├── image/           # Image generation (SD-Turbo)
-│   ├── image-engine.js # Lazy worker start, generateImage()
-│   └── worker.js    # Model download, cache & sampling loop on WebGPU
-├── onboarding/      # First-run guided tour
-│   ├── onboarding.js # Tour engine, overlay & coachmarks
-│   └── steps.js     # Tour step definitions
-├── ui/              # User interface
-│   └── chat-ui.js   # Chat interface & sessions
-├── assets/         # Static assets
-│   └── fonts/      # Self-hosted Geist & Geist Mono fonts
-└── utils/          # Utilities
-    ├── text.js     # File processing & chunking
-    └── idb.js      # IndexedDB wrapper
-```
-
-## 🔧 Technical Requirements
-
-### Browser Support
-- Chrome 90+ (recommended)
-- Edge 90+
-- Safari 16.4+
-- Firefox 110+
-
-### Required Features
-- ES Modules
-- WebGPU or WASM
-- IndexedDB
-- Service Workers
-- Cross-Origin Isolation (COOP/COEP)
-
-## 🛡️ Security & Privacy
-
-- **No Data Collection**: No analytics, no tracking, no telemetry
-- **Local Processing**: Models run entirely in your browser
-- **No Server Calls**: Except for initial model downloads from HuggingFace
-- **Secure Context**: Requires HTTPS or localhost
-- **Cross-Origin Isolation**: Enabled for WebGPU/WASM threading
-
-## 🐛 Troubleshooting
-
-### Models Won't Load
-- Check internet connection for initial download
-- Ensure browser supports WebGPU/WASM
-- Clear browser cache and reload
-- Check console for specific errors
-
-### Slow Performance
-- WebGPU provides 2-5x speedup over WASM
-- Close other tabs to free memory
-- Reduce max tokens for faster responses
-- Use smaller models if available
-
-### PDF Text Extraction Issues
-- PDF.js library loads from CDN
-- Complex PDFs may have limited extraction
-- Try copying text manually from PDF viewer
-
-## 🤝 Contributing
-
-Contributions are welcome! Please feel free to submit a Pull Request.
-
-### Development Setup
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+Ideas and fixes are welcome! Open an issue or a pull request on GitHub.
 
 ## 📄 License
 
-Copyright © 2025 Varun Nidhi
+Copyright © 2025 Varun Nidhi.
+This project uses the [Mozilla Public License 2.0](LICENSE).
 
-This project is open source and available under the [Mozilla Public License 2.0](LICENSE).
+## 🙏 Thank you
 
-## 🙏 Acknowledgments
-
-- [Transformers.js](https://github.com/xenova/transformers.js) - Browser-based transformer models
-- [HuggingFace](https://huggingface.co) - Model hosting
-- [PDF.js](https://mozilla.github.io/pdf.js/) - PDF text extraction
-- [Kokoro-js](https://github.com/hexgrad/kokoro) - Text-to-speech library
-- Models: Qwen2.5 by Alibaba, all-MiniLM by Microsoft, Kokoro-82M by hexgrad
-
-## 📧 Support
-
-For issues and questions:
-- Open an issue on GitHub
-- Check existing issues for solutions
-- Review the console for error messages
-
----
-
-**Note**: This is an experimental project showcasing browser-based AI capabilities. Model performance depends on your device's capabilities and browser support for WebGPU/WASM.
+- [Hugging Face](https://huggingface.co) and [Transformers.js](https://github.com/huggingface/transformers.js) for running AI in the browser
+- [Kokoro](https://github.com/hexgrad/kokoro) for the voice
+- [PDF.js](https://mozilla.github.io/pdf.js/) for reading PDFs
+- Qwen (Alibaba), Granite (IBM), Kokoro (hexgrad) and SD-Turbo (Stability AI) for the models
